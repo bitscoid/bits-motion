@@ -39,7 +39,7 @@ Rules:
 - Preserve spelling and meaning exactly as scripted.
 - Keep on-screen copy short: a whole paragraph at once rarely reads on video. Highlighting keywords is the usual way to give the eye a path through a line; a line that needs every word emphasised has no emphasis at all.
 - Keep clear levels: title, keyword, supporting line, small label.
-- **The label layer usually reads best with one voice.** Header, index, kicker, chip, caption and footnote are the frame's *meta-copy* — words about the video, not words of the video. A default that works in most frames:
+- **The label layer usually reads best with one voice.** Chip, caption and footnote are the frame's *meta-copy* — words about the video, not words of the video. A default that works in most frames:
   - **uppercase in the supporting sans, tracked 4–8 px**, when the line is short (a label, an index, a chip); or
   - **the display face, usually italic**, when the caption reads as a phrase or a sentence rather than a bare label.
 

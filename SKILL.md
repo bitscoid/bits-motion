@@ -69,6 +69,7 @@ the completeness checker read nothing else. File names are lowercase English: `v
 | Frame rate | 30 fps, constant |
 | Frame count | duration × 30, exact. Example: 43 s = 1290 frames |
 | Format | MP4, H.264 video (high profile), AAC audio, stereo |
+| Ukuran file | **< 15 MB wajib** (CEO BITS 5 Des 2026). Lebih → encode ulang `libx264 -crf 24 -preset slow -maxrate 2.3M -bufsize 4.6M -pix_fmt yuv420p -c:a copy -movflags +faststart` — encode ke berkas sementara lalu `mv` menimpa nama final (nama immutable), audio disalin utuh, tulis `# CATATAN ENCODE : <sebelum> -> <sesudah>` di `output/publish.txt`. Deliverable di atas 15 MB = gagal QC |
 | Loudness | finished mix I ∈ [−17, −14] LUFS, true peak ≤ −1 dBTP |
 
 Audio decides length. The cap depends on orientation, because the two targets are different products: a portrait Reels/TikTok clip is a 60-second short, a landscape YouTube explainer can hold five minutes. If the voiceover overruns the cap for that orientation, stop and ask; never silently lengthen the video.
@@ -90,6 +91,8 @@ A new rule belongs here only if it satisfies **both**:
 A rule that passes (1) but fails (2) is a restriction, not a standard. Rejected examples: "overshoot must be 1.16", "the hook must be 3 seconds", "scenes must be 2–6 seconds", "the palette must be cream".
 
 - **Measured and reported:** text timing follows the spoken words; text inside a shape — chip, badge, tag, card, button — is centred both ways by the glyph ink box, never by a fixed offset (`references/RENDER.md` §7); no text collides or leaves the safe area; cap height meets the threshold; contrast meets the threshold; no dead audio inside the speech region; mix loudness inside the stated band; frame count is exact. Two of these are hard requirements (frame contiguity before encoding, finished loudness and tail floor); the rest inform your decision.
+- **Tanpa teks identitas di dalam frame (CEO 30 Nov):** jangan menggambar `BITS Style/Tech/Living`, nama kategori (`Perawatan Tubuh`), handle akun, atau baris kanal-kategori sebagai kicker/eyebrow/label sudut di frame.
+- **Tanpa nomor langkah dan judul step (CEO 6 Des 2026):** kicker/eyebrow adegan DILARANG dalam bentuk apa pun — `01 — DAPUR`, `02 — SATU JALUR`, judul bab, label section. Frame hanya berisi konten dunia adegan; pergantian bab disampaikan lewat visual, bukan label.
 - **Free (your call):** palette, scene count, transition order, **font choice and typeface family**, mood, text placement, cut rhythm, animation duration, overshoot amount, whether an idea needs words at all.
 
 Every number left in these documents **protects** something (legibility, safe area, contrast, encoder behaviour). If you find a number that dictates taste, treat it as a bug in this document: skip it and say so.
@@ -103,6 +106,12 @@ One exception that is commonly misread: on-screen text **does not** need a suppo
 Two findings vision gets wrong, measured 2026-11:
 - **"Empty/frozen panel" is real, and it comes from reveal-by-word timing.** A card whose frame is drawn when the *scene* starts but whose labels wait for a later *word* shows bare skeleton bullets for seconds. Draw a list item's marker only once its label is readable (`if on > 0.05` before the ring/checkbox), and start the labels at the scene's first word, not at a word from a later sentence.
 - **"Two frames are identical" is usually false.** Verify with a numpy pixel diff before re-rendering: `np.abs(a.astype(int)-b.astype(int))`. Two states of the same animation (stars not shown yet vs shown) differ by tens of thousands of pixels and still look like duplicates in a contact sheet.
+- **"Text collides" on a contact sheet is usually false too.** At 1 fps and ~270 px wide, two texts with a safe gap look like they touch. Re-read the suspect frames at full resolution (grab 1 frame per suspect second from the exported MP4, stack them 2x2, one image call) before moving anything. Measured 2026-11: three reported collisions vanished at full res; the real fixes cost nothing.
+- **`freezedetect` findings are a decoding artefact, not a rendering one.** A settled scene whose only mover is a faint scanline can encode to *identical decoded* frames at CRF 18-22, so the check fires even though the PNGs differ by 6 levels. Remedy that survives encoding: per-frame grain that changes every frame (`rng.integers(-4, 5)` on a half-size tile, upscaled NEAREST x2) plus one continuous mover with real amplitude (a head swinging 10-12 px, a bar shimmering 1%). Keep grain amplitude matched to bitrate: full-res ±7 sent a 24 s 1080x1920 clip to 115 MB at CRF 18, half-res ±4 at CRF 22 gave 17 MB with zero findings.
+- **A QC box that records the target point is not proof of the drawn point.** Measured 2026-12: `d.textbbox((cx,cy), s, anchor='mm')` returns the correct centred box while the draw call was wrong (guide formula `px - dx` transcribed as `px - centre`, missing the `+px`), so five display texts rendered at the canvas origin while the geometry gate logged clean boxes. `anchor='mm'` already centres — draw at `(cx, cy)` with no correction, and gate it with pixels: crop each logged box, require ≥2 % ink differing from the background colour (`work/pixel-log.py` pattern).
+- **A text gate that re-derives boxes with the same anchor math as the draw call can never catch a placement bug.** Measured 2026-12 (sunscreen project): draw and gate shared one hand-written formula, so every misplaced text logged a perfectly self-consistent box; only the pixel-ink and contrast gates caught it. Root cause: PIL `getbbox` y0 is NOT 0 for large variable fonts (Bricolage 132 px reports y0≈36), so baseline-anchored (`'ls'`) placement silently drifts. Fix that holds: place text with an ink-top helper (`'la'` passing `x-ix0, y-iy0`; centred via `'mm'` passing plain `(cx, cy)`) and derive logged boxes from ink offsets per anchor, never from a second copy of the draw formula.
+- **A contact sheet sampled at 1 frame / 3 s misses any element that lives under ~2.5 s.** A 1.2 s stamp window fell between samples and vision reported it "missing". Before acting on "X is absent", extract that timestamp from the MP4 itself (`-ss <t>`) and check pixels.
+- **A contrast gate must skip the entrance animation.** Measuring during a fade-in reports 1.4:1 for text that is perfectly legible once settled. Measure only after the text has been on screen ~0.45 s.
 
 ## Project layout
 
@@ -240,6 +249,29 @@ The label line before the script is not optional: it tells the user, before any 
 
 The `[Hook]` / `[Inti N]` / `[Penutup]` labels exist only for display and scene-timing maps. When generating TTS (yourself, or by handing the script to the user), send the text **without** labels — labels get read aloud. See `references/RENDER.md` §3.
 
+### TTS — satu aturan BITS
+
+Voiceover BITS wajib **Gemini TTS** `gemini-3.8-flash-tts` (cadangan
+`gemini-3.8-flash-lite-tts`), instruksi bahasa Indonesia ditulis
+eksplisit di permintaan. Voice DIPILIH PER AUDIENS (CEO BITS 6 Des 2026, bukan
+Kore baku): kecantikan/skincare/produk wanita/ibu-anak/keluarga → voice
+PEREMPUAN (Kore, Aoede, Leda, Zephyr, Despina); penampilan pria/otomotif
+berat/keamanan → voice PRIA (Fenrir, Charon, Orus, Puck, Alnilam); netral
+bebas. SATU voice konsisten per video. **Edge TTS dan TTS lain dilarang** — suara antar video
+jadi beda dan tidak bisa diseragamkan. Rincian + contoh perintah:
+`/root/.hermes/skills/devops/bits-video-produksi/references/tts-vo.md`.
+Bentuk payload TTS yang terbukti (interactions API, voice Kore): lihat
+`google_tts()` di `/root/Scripts/BITS-AI-Model-Checker/check.py` — POST
+`https://generativelanguage.googleapis.com/v1beta/interactions`, header
+`x-goog-api-key`, body `model` + `input[].content[].text` +
+`response_format {type: audio}` + `generation_config.speech_config[{voice: Kore}]`,
+audio = base64 di `steps[].content[type=audio].data`. `GEMINI_API_KEY` di
+`/root/.hermes/.env` adalah SATU-SATUNYA kunci Google di mesin; `400
+API_KEY_INVALID` = kunci di-disable server-side (pernah mati mendadak 27 Nov
+00:4x UTC setelah sukses 1 jam) — BLOCK dan lapor rotasi kunci, jangan fallback
+TTS lain. Jalur `/audio/speech` 9router rusak permanen
+("No matching speaker voice"); jangan buang waktu memprobe ulang.
+
 ### Stage 2 — Offer and gather assets
 
 In the same message as the script (or after approval), show the media list and ask which the user wants to provide. Ask **once**, in detail, never repeatedly.
@@ -287,7 +319,7 @@ tipografinya.
 | Media | Lands at | Status | If the user has none |
 |---|---|---|---|
 | Voiceover recording | `audio/voiceover.wav` | Strongly recommended; it is the timing source | See "Without a voiceover" below |
-| Background music | `audio/music.wav` | Optional | `scripts/make_music.py --brief "<topic mood>"` generates a bespoke bed (write a fresh brief per film), or render silent |
+| Background music | `audio/music.wav` | Optional | `scripts/make_music.py --brief "<topic mood>" --duration <seconds> --out audio/music.wav` generates a bespoke bed (write a fresh brief per film), or render silent |
 | Style reference video | `assets/reference.mp4` | Optional | Search Pinterest for `motion graphics` + topic keywords (stage 3); if nothing fits, design the style yourself |
 | Supporting images (1st, 2nd, …) | `assets/image-01.png`, `assets/image-02.png`, … | Optional | You find suitable images online, draw them in code, or both |
 | Screen orientation | — | Asked with the script in stage 1; repeat here only if still open | Default landscape 1920×1080 → cap 300 s; portrait 1080×1920 → cap 60 s |
@@ -471,14 +503,19 @@ Check the creative side with your eyes, not a script: open a contact sheet of th
 Setiap delivery menulis file ini. Isinya dikunci oleh keputusan CEO BITS
 2026-11-21 — tidak ada aturan caption lain yang berlaku.
 
+**Header 7 baris** berawalan `# ` (termasuk `# JUDUL` = kolom judul TikTok), lalu blok
+platform, ditutup blok `=== CATATAN`. Jumlah baris header dan penanda blok itu yang
+dibaca Buffer dan pemeriksa — jangan menambah baris lain di header.
+
 Bentuk lengkap:
 
 ```
 # PROYEK : <slug>
 # VIDEO  : <slug>/output/<slug>.mp4
-# CHANNEL: BITS Style | BITS Tech | BITS Living
+# CHANNEL: BITS Living   ← SATU kanal produksi; header multi-kanal tidak pernah jadi draft
 # DURASI : <detik, satu desimal>
-# STATUS : SIAP   ← hanya "SIAP" persis yang otomatis masuk Buffer; PERLU-REVIEW menahan
+# JUDUL  : <judul post TikTok, maks 90 karakter, tanpa tanda kutip>
+# STATUS : PERLU-REVIEW   ← enum sah: SIAP | PERLU-REVIEW | BELUM-ADA-VIDEO; hanya "SIAP" persis + penanda "disetujui CEO" di # UPDATE yang masuk Buffer. Worker menulis PERLU-REVIEW; definisi normatif: /root/BITS/company/workflows/alur-video-end-to-end.md §2
 # UPDATE : <YYYY-MM-DD> (<apa yang berubah>)
 
 === TikTok
@@ -497,7 +534,7 @@ Judul: <judul maks 100 karakter>
 
 <5–8 hashtag termasuk #Shorts>
 
-CATATAN
+=== CATATAN
 - VO, musik, LUFS, sumber (blok internal, tidak pernah dibaca Buffer)
 ```
 
@@ -507,6 +544,7 @@ Aturan:
   yang memutuskan nonton, dan dibaca mesin pencari. Tiga gerak: hook (masalah relatable) →
   nilai yang didapat, ditulis dengan kata kunci yang orang benar-benar cari → jangkar apa yang
   ada di video. 30–45 kata, satu paragraf, tanpa emoji, tanpa em dash.
+- **`# JUDUL` = kolom judul TikTok.** Maks 90 karakter. Buffer mengirimnya lewat `metadata:{tiktok:{title}}`; tag kanal dan tag rentang durasi dipasang otomatis saat draft dibuat, jadi jangan menulis tag di caption.
 - **Hashtag 5–8 baris sendiri:** 2–3 topik besar, 2–3 spesifik, 1 tag channel
   (`#bitsstyle` / `#bitscoid` / `#bitsliving`), tambah `#Shorts` khusus blok YouTube.
 - **DILARANG di blok platform:** CTA apa pun ("Hubungi kami", "link di bio", "follow untuk

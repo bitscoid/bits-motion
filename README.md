@@ -300,7 +300,7 @@ Then verify it before use — under 10 KB means an HTML error page, not a font.
 
 ## ⚠️ Honest limits
 
-- Music is **synthesised** unless you supply your own — a generated chord progression (pad, bass, arpeggio), not a composition
+- Music is **synthesised** unless you supply your own — a brief-driven generator (`--brief` decides scale, timbre, bass, arpeggio density, texture and tempo), not a composition
 - Word timing is **approximate** when ASR is unavailable, and the delivery message says so
 - The agent cannot watch the video; visual QC relies on extracted frames, contact sheets, and measured numbers
 - Capped at **60 s portrait / 300 s landscape** — a five-minute explainer, not a documentary tool
