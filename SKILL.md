@@ -65,7 +65,7 @@ the completeness checker read nothing else. File names are lowercase English: `v
 | Parameter | Value |
 |---|---|
 | Final duration | Voiceover duration + ~1 s lead-in + ~1.5 s tail, rounded **up** to whole seconds. No minimum |
-| Orientation + cap (`MAX_DUR`) | **Portrait `1080×1920` → 60 s** (Reels / TikTok / Shorts) · **Landscape `1920×1080` → 300 s** (YouTube explainer). No reference and no answer in stage 1 → landscape. Locked unless the user explicitly asks for longer |
+| Orientation + cap (`MAX_DUR`) | **Portrait `1080×1920` → 60 s** (Reels / TikTok / Shorts) · **Landscape `1920×1080` → 300 s** (YouTube explainer). No reference and no answer in stage 1 → **portrait** (BITS default: 9:16 `1080×1920`, 30 fps). Landscape `1920×1080` only when the user names it. Locked unless the user explicitly asks for longer |
 | Frame rate | 30 fps, constant |
 | Frame count | duration × 30, exact. Example: 43 s = 1290 frames |
 | Format | MP4, H.264 video (high profile), AAC audio, stereo |
@@ -97,7 +97,7 @@ A rule that passes (1) but fails (2) is a restriction, not a standard. Rejected 
 
 Every number left in these documents **protects** something (legibility, safe area, contrast, encoder behaviour). If you find a number that dictates taste, treat it as a bug in this document: skip it and say so.
 
-Never treat anything in `references/` as a template. What transfers is the measuring method, not the measured result. There is no font catalogue and no reliance on installed fonts: every family is downloaded from Google Fonts into the project's `assets/fonts/` (recipe in `references/RENDER.md` §1).
+Never treat anything in `references/` as a template. What transfers is the measuring method, not the measured result. There is no reliance on installed fonts and the eight registers in `references/type-presets.md` are starting points, not an installed catalogue: every family is downloaded from Google Fonts into the project's `assets/fonts/` (recipe in `references/RENDER.md` §1).
 
 One exception that is commonly misread: on-screen text **does not** need a supporting word in the voiceover. Silent emphasis is legitimate — just record the reason in the timeline.
 
@@ -253,7 +253,7 @@ Batas: [60 / 300 / angka yang Anda setujui] detik
 
 `N` follows the target length: one sharp point for a 60-second portrait clip, three or more points (one beat each) for a five-minute landscape script. Two is not a default — the template shows a range on purpose.
 
-The label line before the script is not optional: it tells the user, before any work, which cap the script is being written against. If the orientation is still unknown when the script is ready, say so on that line (`Format: belum ditentukan — saya pakai mendatar (maksimal 5 menit)`) and let them correct it.
+The label line before the script is not optional: it tells the user, before any work, which cap the script is being written against. If the orientation is still unknown when the script is ready, say so on that line (`Format: belum ditentukan — saya pakai tegak (maksimal 60 detik)`) and let them correct it.
 
 The `[Hook]` / `[Inti N]` / `[Penutup]` labels exist only for display and scene-timing maps. When generating TTS (yourself, or by handing the script to the user), send the text **without** labels — labels get read aloud. See `references/RENDER.md` §3.
 
@@ -274,11 +274,13 @@ Bentuk payload TTS yang terbukti (interactions API, voice Kore): lihat
 `x-goog-api-key`, body `model` + `input[].content[].text` +
 `response_format {type: audio}` + `generation_config.speech_config[{voice: Kore}]`,
 audio = base64 di `steps[].content[type=audio].data`. `GEMINI_API_KEY` di
-`/root/.hermes/.env` adalah SATU-SATUNYA kunci Google di mesin; `400
-API_KEY_INVALID` = kunci di-disable server-side (pernah mati mendadak 27 Nov
-00:4x UTC setelah sukses 1 jam) — BLOCK dan lapor rotasi kunci, jangan fallback
-TTS lain. Jalur `/audio/speech` 9router rusak permanen
-("No matching speaker voice"); jangan buang waktu memprobe ulang.
+`/root/.hermes/.env` adalah kunci tunggal di mesin. Kebijakan satu baris untuk
+`400 API_KEY_INVALID` (kunci di-disable server-side; pernah mati mendadak 27 Nov
+00:4x UTC setelah sukses 1 jam): **keypool → rotasi kunci; kunci tunggal → BLOCK
+dan lapor**. Jangan pernah fallback ke TTS lain. Mesin dengan keypool memang
+berisi sebagian kunci mati, jadi rotasi adalah jalur yang benar di sana — uji
+`uji-kunci-tts.py` sebelum menyimpulkan TTS mati. Jalur `/audio/speech` 9router
+rusak permanen ("No matching speaker voice"); jangan buang waktu memprobe ulang.
 
 ### Stage 2 — Offer and gather assets
 
@@ -312,7 +314,7 @@ kecuali suara — suara yang menentukan panjang dan penyesuaian waktu video.
 5. Orientasi layar (menentukan panjang maksimal) — kalau belum Anda tentukan:
    Tegak (1080×1920, untuk Reels/TikTok/Shorts, maksimal 60 detik)
    atau mendatar (1920×1080, untuk YouTube, maksimal 5 menit)?
-   Kalau tidak disebut, saya pakai mendatar.
+   Kalau tidak disebut, saya pakai tegak (9:16, 1080×1920).
 
 6. Caption dan subtitle (opsional)
    Caption di dalam video, berkas .srt untuk diunggah ke platform,
@@ -330,7 +332,7 @@ tipografinya.
 | Background music | `audio/music.wav` | Optional | `scripts/make_music.py --brief "<topic mood>" --duration <seconds> --out audio/music.wav` generates a bespoke bed (write a fresh brief per film), or render silent |
 | Style reference video | `assets/reference.mp4` | Optional | Search Pinterest for `motion graphics` + topic keywords (stage 3); if nothing fits, design the style yourself |
 | Supporting images (1st, 2nd, …) | `assets/image-01.png`, `assets/image-02.png`, … | Optional | You find suitable images online, draw them in code, or both |
-| Screen orientation | — | Asked with the script in stage 1; repeat here only if still open | Default landscape 1920×1080 → cap 300 s; portrait 1080×1920 → cap 60 s |
+| Screen orientation | — | Asked with the script in stage 1; repeat here only if still open | Default portrait 1080×1920 → cap 60 s (BITS 9:16); landscape 1920×1080 → cap 300 s only when named |
 | Captions / subtitles | burned-in or `output/<slug>.srt` | Optional, asked once | No captions; offer the `.srt` in the delivery message |
 
 The table above is for your own reference. What reaches the user is the Indonesian block. Typography is **not** asked about — that is your call in stage 4; the family is downloaded from Google Fonts into `assets/fonts/` (never taken from the machine).
@@ -339,7 +341,7 @@ The table above is for your own reference. What reaches the user is the Indonesi
 
 - **Script approval.** If the topic was ambiguous, or the script makes a structural choice the user has not seen (angle, number of points, tone), show it and wait for one confirmation before generating voice. When the brief is clear, proceed — stage 2's ask already covered the rest.
 - **Everything needed is present:** proceed without further questions. Treat user assets as the primary material. Tell the user in one line: `Semua bahan sudah lengkap. Saya mulai kerjakan.`
-- **Something is missing and unanswered:** ask exactly once, then continue with the documented default. Stage 2's list is the only ask; stage 3 never re-opens it. An unanswered orientation means landscape; unanswered music means no music; unanswered reference means you pick one. Only a missing **voiceover** with no way to generate one blocks the pipeline — everything else has a stated default.
+- **Something is missing and unanswered:** ask exactly once, then continue with the documented default. Stage 2's list is the only ask; stage 3 never re-opens it. An unanswered orientation means portrait (BITS default 9:16); unanswered music means no music; unanswered reference means you pick one. Only a missing **voiceover** with no way to generate one blocks the pipeline — everything else has a stated default.
 - **The user supplies a Pinterest URL as the reference:** do not ask again — that URL is the reference. Download it and continue.
 
   ```bash
@@ -434,7 +436,7 @@ Pilihannya:
    sendiri: latar [warna], aksen [warna], tipografi [jenis], gerak [sifat].
    Kalau Anda punya contoh tampilan yang lebih Anda suka, kirim saja.
    ```
-5. **Choose three type roles, one family each — do not let one family carry the whole film.** Display (the keyword) · meta (labels, indices) · accent (a handwritten annotation). Pick each from the topic's register and pick them as a set; a doodle topic takes rounded + handwriting + mono, an archival one takes serif + small-caps + mono. THEN: choose the family from the topic and the reference, never from what happens to be installed. Read the reference's type register first, then match a family to the topic's character. State the choice and reasoning in one sentence. Download that family from Google Fonts into the project's `assets/fonts/`, verify the file, then write scene code — recipe in `references/RENDER.md` §1. Never read a font from the machine. Never start building with a font that merely exists and then bend the design toward it; that order produces generic work.
+5. **Choose three type roles, one family each — do not let one family carry the whole film.** Display (the keyword) · meta (labels, indices) · accent (a handwritten annotation). Start from the eight registers in `references/type-presets.md` (display + meta + accent + cap ratio per family): pick the row whose "when" matches the topic, then take its three roles. Pick each from the topic's register and pick them as a set; a doodle topic takes rounded + handwriting + mono, an archival one takes serif + small-caps + mono. The table is a starting point, not a cage — if no row fits, choose any family that does and say why in one sentence. THEN: choose the family from the topic and the reference, never from what happens to be installed. Read the reference's type register first, then match a family to the topic's character. State the choice and reasoning in one sentence. Download that family from Google Fonts into the project's `assets/fonts/`, verify the file, then write scene code — recipe in `references/RENDER.md` §1. Never read a font from the machine. Never start building with a font that merely exists and then bend the design toward it; that order produces generic work.
 
    ```
    Tipografi: [nama keluarga huruf] untuk [peran], karena [alasan singkat
@@ -478,6 +480,7 @@ Vary the rhythm: an opening that grabs, a dynamic middle, a closing that satisfi
 
 Read both reference documents before building anything:
 - `references/GUIDE.md` — creative direction, typography, asset animation, transitions, **translating ideas into visuals (§5), cross-scene variation (§6)**, audio mixing.
+- `references/type-presets.md` — eight type registers (display + meta + accent + cap ratio); a starting point, never a cage.
 - `references/RENDER.md` — environment check, fonts, the render pipeline (PIL for text, skia for shapes), ffmpeg commands, verification.
 
 **Write QC checks yourself** when you need them. The rules are already complete in prose: safe area, two-tier cap height, WCAG contrast, text collision (coverage), and repetition patterns — all in `GUIDE.md` §2 and `RENDER.md` §7. Translate them into code against the shapes your own scene code draws. Every project has its own shapes. Copy `qc/safe_band.py` into the project as the one fixed check — it asserts the portrait content box and the action rail so the numbers cannot drift from the prose, and costs milliseconds.
@@ -542,6 +545,12 @@ Judul: <judul maks 100 karakter>
 
 <5–8 hashtag termasuk #Shorts>
 
+=== YouTube (hanya build 16:9)
+Judul: <judul maks 100 karakter>
+<deskripsi 2–3 baris pendek>
+
+<5–8 hashtag>
+
 === CATATAN
 - VO, musik, LUFS, sumber (blok internal, tidak pernah dibaca Buffer)
 ```
@@ -553,6 +562,7 @@ Aturan:
   nilai yang didapat, ditulis dengan kata kunci yang orang benar-benar cari → jangkar apa yang
   ada di video. 30–45 kata, satu paragraf, tanpa emoji, tanpa em dash.
 - **`# JUDUL` = kolom judul TikTok.** Maks 90 karakter. Buffer mengirimnya lewat `metadata:{tiktok:{title}}`; tag kanal dan tag rentang durasi dipasang otomatis saat draft dibuat, jadi jangan menulis tag di caption.
+- **Blok `=== YouTube` hanya untuk build mendatar (`1920×1080`, `# DURASI` > 60).** Video 9:16 tidak pernah mendapat blok itu — tiga blok saja. Alasannya struktural: pemeriksa dan Buffer menghitung blok platform, dan Shorts bukan tempat video 5 menit.
 - **Hashtag 5–8 baris sendiri:** 2–3 topik besar, 2–3 spesifik, 1 tag channel
   (`#bitsstyle` / `#bitscoid` / `#bitsliving`), tambah `#Shorts` khusus blok YouTube.
 - **DILARANG di blok platform:** CTA apa pun ("Hubungi kami", "link di bio", "follow untuk
