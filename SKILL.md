@@ -72,6 +72,8 @@ the completeness checker read nothing else. File names are lowercase English: `v
 | Ukuran file | **< 15 MB wajib** (CEO BITS 5 Des 2026). Lebih → encode ulang `libx264 -crf 24 -preset slow -maxrate 2.3M -bufsize 4.6M -pix_fmt yuv420p -c:a copy -movflags +faststart` — encode ke berkas sementara lalu `mv` menimpa nama final (nama immutable), audio disalin utuh, tulis `# CATATAN ENCODE : <sebelum> -> <sesudah>` di `output/publish.txt`. Deliverable di atas 15 MB = gagal QC. Kenyaringan campuran di luar [−17,−14] LUFS diperbaiki cara sama tapi audio-only: `-c:v copy -af volume=<dB> -c:a aac -b:a 192k` lalu `mv` — terukur 2026-12-07: mix −14,9 → −16,0 LUFS tanpa re-render, durasi dan piksel identik |
 | Loudness | finished mix I ∈ [−17, −14] LUFS, true peak ≤ −1 dBTP |
 
+> The numbers in this table are a summary of `/root/.hermes/skills/devops/bits-video-produksi/references/aturan-bersama.md` §2–3. Where they disagree, that file wins — it is the one place the four skills share.
+
 Audio decides length. The cap depends on orientation, because the two targets are different products: a portrait Reels/TikTok clip is a 60-second short, a landscape YouTube explainer can hold five minutes. If the voiceover overruns the cap for that orientation, stop and ask; never silently lengthen the video.
 
 Orientation is settled when the script is written (stage 1), not when a reference appears (stage 2), because the cap sets the script length. An explicit user target replaces the table's number for that run, and it may be longer than 300 s only if the user named it.
@@ -274,13 +276,11 @@ Bentuk payload TTS yang terbukti (interactions API, voice Kore): lihat
 `x-goog-api-key`, body `model` + `input[].content[].text` +
 `response_format {type: audio}` + `generation_config.speech_config[{voice: Kore}]`,
 audio = base64 di `steps[].content[type=audio].data`. `GEMINI_API_KEY` di
-`/root/.hermes/.env` adalah kunci tunggal di mesin. Kebijakan satu baris untuk
-`400 API_KEY_INVALID` (kunci di-disable server-side; pernah mati mendadak 27 Nov
-00:4x UTC setelah sukses 1 jam): **keypool → rotasi kunci; kunci tunggal → BLOCK
-dan lapor**. Jangan pernah fallback ke TTS lain. Mesin dengan keypool memang
-berisi sebagian kunci mati, jadi rotasi adalah jalur yang benar di sana — uji
-`uji-kunci-tts.py` sebelum menyimpulkan TTS mati. Jalur `/audio/speech` 9router
-rusak permanen ("No matching speaker voice"); jangan buang waktu memprobe ulang.
+`400 API_KEY_INVALID` **bersyarat**: keypool → rotasi kunci; kunci tunggal →
+BLOCK dan lapor. Jangan pernah fallback ke TTS lain. Jalur `/audio/speech`
+9router rusak permanen — jangan diprobe ulang. Aturan + alasan:
+`/root/.hermes/skills/devops/bits-video-produksi/references/aturan-bersama.md` §4;
+rincian voice: `references/tts-vo.md`.
 
 ### Stage 2 — Offer and gather assets
 
@@ -557,25 +557,9 @@ Judul: <judul maks 100 karakter>
 
 Aturan:
 
-- **Description BUKAN transkrip script.** Script disampaikan lewat suara; caption dibaca orang
-  yang memutuskan nonton, dan dibaca mesin pencari. Tiga gerak: hook (masalah relatable) →
-  nilai yang didapat, ditulis dengan kata kunci yang orang benar-benar cari → jangkar apa yang
-  ada di video. 30–45 kata, satu paragraf, tanpa emoji, tanpa em dash.
-- **`# JUDUL` = kolom judul TikTok.** Maks 90 karakter. Buffer mengirimnya lewat `metadata:{tiktok:{title}}`; tag kanal dan tag rentang durasi dipasang otomatis saat draft dibuat, jadi jangan menulis tag di caption.
-- **Blok `=== YouTube` hanya untuk build mendatar (`1920×1080`, `# DURASI` > 60).** Video 9:16 tidak pernah mendapat blok itu — tiga blok saja. Alasannya struktural: pemeriksa dan Buffer menghitung blok platform, dan Shorts bukan tempat video 5 menit.
-- **Hashtag 5–8 baris sendiri:** 2–3 topik besar, 2–3 spesifik, 1 tag channel
-  (`#bitsstyle` / `#bitscoid` / `#bitsliving`), tambah `#Shorts` khusus blok YouTube.
-- **DILARANG di blok platform:** CTA apa pun ("Hubungi kami", "link di bio", "follow untuk
-  part 2"), baris `Video dibuat dengan bantuan AI.`, baris `Musik: ...`, klaim angka yang tidak
-  ada di video, dan statistik karangan.
-- **Bahasa mengikuti narasi.** Narasi Indonesia → description dan hashtag Indonesia
-  (`#investasisaham`, bukan `#stockmarket`).
-- **Tidak ada heading markdown di dalam blok**, tidak ada tanda kutip pembungkus, tidak ada
-  placeholder tersisa. Baris `===` hanya penanda bagi manusia; teks di antaranya yang ditempel.
-- **Jangan menimpa `publish.txt` yang sudah ada tanpa membacanya** — itu satu-satunya file yang
-  mungkin sudah diedit tangan.
-- **Jangan menulis file sebelum video jadi.** Tanpa file jadi tidak ada yang bisa diukur, dan
-  header akan berisi angka karangan.
+- **Aturan publish lengkap: `/root/.hermes/skills/devops/bits-video-produksi/references/aturan-bersama.md` §5–6** — caption 30–45 kata, 5–8 hashtag, larangan CTA/AI/Musik, header 7 baris, `# CHANNEL` satu nilai, dan blok `=== YouTube` hanya untuk build 16:9. Itu syarat bentuk, bukan saran; alasan tiap angka ada di sana.
+- **Jangan menimpa `publish.txt` yang sudah ada tanpa membacanya** — itu satu-satunya file yang mungkin sudah diedit tangan.
+- **Jangan menulis file sebelum video jadi.** Tanpa file jadi tidak ada yang bisa diukur, dan header akan berisi angka karangan.
 
 Untuk menyebar caption ke post Buffer yang sudah terjadwal:
 `python3 /root/BITS/scripts/buffer-caption-bersih.py` (dry-run) lalu `--apply`.
