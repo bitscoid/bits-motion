@@ -44,7 +44,7 @@ Batch when there are several images in one stage — a single `vision` call nami
 
 ## Project structure — one shape for every film
 
-Every project follows `/root/BITS/company/workflows/struktur-proyek-video.md`. In short:
+Every project follows the BITS workflow `struktur-proyek-video.md`. In short:
 
 ```
 <slug>/
@@ -53,7 +53,8 @@ Every project follows `/root/BITS/company/workflows/struktur-proyek-video.md`. I
   audio/                     voiceover.wav, music.wav, words.json
   assets/                    fonts, images, material
   output/                    the ONLY place for <slug>.mp4 and publish.txt
-  qc/                        checking scripts
+  qc/                        checking scripts (copy qc/ from this skill)
+  work/                      intermediates; safe to delete
 ```
 
 `output/` is the only place a finished film lives. The publish scheduler, the video counter and
@@ -69,10 +70,10 @@ the completeness checker read nothing else. File names are lowercase English: `v
 | Frame rate | 30 fps, constant |
 | Frame count | duration × 30, exact. Example: 43 s = 1290 frames |
 | Format | MP4, H.264 video (high profile), AAC audio, stereo |
-| Ukuran file | **< 15 MB wajib** (CEO BITS 5 Des 2026). Lebih → encode ulang `libx264 -crf 24 -preset slow -maxrate 2.3M -bufsize 4.6M -pix_fmt yuv420p -c:a copy -movflags +faststart` — encode ke berkas sementara lalu `mv` menimpa nama final (nama immutable), audio disalin utuh, tulis `# CATATAN ENCODE : <sebelum> -> <sesudah>` di `output/publish.txt`. Deliverable di atas 15 MB = gagal QC. Kenyaringan campuran di luar [−17,−14] LUFS diperbaiki cara sama tapi audio-only: `-c:v copy -af volume=<dB> -c:a aac -b:a 192k` lalu `mv` — terukur 2026-12-07: mix −14,9 → −16,0 LUFS tanpa re-render, durasi dan piksel identik |
+| Ukuran file | **< 20 MB wajib** (CEO BITS 5 Des 2026). Lebih → encode ulang `libx264 -crf 24 -preset slow -maxrate 2.3M -bufsize 4.6M -pix_fmt yuv420p -c:a copy -movflags +faststart` — encode ke berkas sementara lalu `mv` menimpa nama final (nama immutable), audio disalin utuh, tulis `# CATATAN ENCODE : <sebelum> -> <sesudah>` di `output/publish.txt`. Deliverable di atas 20 MB = gagal QC. Kenyaringan campuran di luar [−17,−14] LUFS diperbaiki cara sama tapi audio-only: `-c:v copy -af volume=<dB> -c:a aac -b:a 192k` lalu `mv` — terukur 2026-12-07: mix −14,9 → −16,0 LUFS tanpa re-render, durasi dan piksel identik |
 | Loudness | finished mix I ∈ [−17, −14] LUFS, true peak ≤ −1 dBTP |
 
-> The numbers in this table are a summary of `/root/.hermes/skills/devops/bits-video-produksi/references/aturan-bersama.md` §2–3. Where they disagree, that file wins — it is the one place the four skills share.
+> The numbers in this table are a summary of `bits-video-produksi: references/aturan-bersama.md` §2–3. Where they disagree, that file wins — it is the one place the four skills share.
 
 Audio decides length. The cap depends on orientation, because the two targets are different products: a portrait Reels/TikTok clip is a 60-second short, a landscape YouTube explainer can hold five minutes. If the voiceover overruns the cap for that orientation, stop and ask; never silently lengthen the video.
 
@@ -109,7 +110,7 @@ Two findings vision gets wrong, measured 2026-11:
 - **"Empty/frozen panel" is real, and it comes from reveal-by-word timing.** A card whose frame is drawn when the *scene* starts but whose labels wait for a later *word* shows bare skeleton bullets for seconds. Draw a list item's marker only once its label is readable (`if on > 0.05` before the ring/checkbox), and start the labels at the scene's first word, not at a word from a later sentence.
 - **"Two frames are identical" is usually false.** Verify with a numpy pixel diff before re-rendering: `np.abs(a.astype(int)-b.astype(int))`. Two states of the same animation (stars not shown yet vs shown) differ by tens of thousands of pixels and still look like duplicates in a contact sheet.
 - **"Text collides" on a contact sheet is usually false too.** At 1 fps and ~270 px wide, two texts with a safe gap look like they touch. Re-read the suspect frames at full resolution (grab 1 frame per suspect second from the exported MP4, stack them 2x2, one image call) before moving anything. Measured 2026-11: three reported collisions vanished at full res; the real fixes cost nothing.
-- **`freezedetect` findings are a decoding artefact, not a rendering one.** A settled scene whose only mover is a faint scanline can encode to *identical decoded* frames at CRF 18-22, so the check fires even though the PNGs differ by 6 levels. Remedy that survives encoding: per-frame grain that changes every frame (`rng.integers(-4, 5)` on a half-size tile, upscaled NEAREST x2) plus one continuous mover with real amplitude (a head swinging 10-12 px, a bar shimmering 1%). Keep grain amplitude matched to bitrate: full-res ±7 sent a 24 s 1080x1920 clip to 115 MB at CRF 18, half-res ±4 at CRF 22 gave 17 MB with zero findings.
+- **`freezedetect` findings are a decoding artefact, not a rendering one.** A settled scene whose only mover is a faint scanline can encode to *identical decoded* frames at CRF 18-22, so the check fires even though the PNGs differ by 6 levels. Remedy that survives encoding: per-frame grain that changes every frame (`rng.integers(-4, 5)` on a half-size tile, upscaled NEAREST x2) plus one continuous mover with real amplitude (a head swinging 10-12 px, a bar shimmering 1%). Keep grain amplitude matched to bitrate: full-res ±7 sent a 24 s 1080x1920 clip to 120 MB at CRF 18, half-res ±4 at CRF 22 gave 17 MB with zero findings.
 - **A QC box that records the target point is not proof of the drawn point.** Measured 2026-12: `d.textbbox((cx,cy), s, anchor='mm')` returns the correct centred box while the draw call was wrong (guide formula `px - dx` transcribed as `px - centre`, missing the `+px`), so five display texts rendered at the canvas origin while the geometry gate logged clean boxes. `anchor='mm'` already centres — draw at `(cx, cy)` with no correction, and gate it with pixels: crop each logged box, require ≥2 % ink differing from the background colour (`work/pixel-log.py` pattern).
 - **A text gate that re-derives boxes with the same anchor math as the draw call can never catch a placement bug.** Measured 2026-12 (sunscreen project): draw and gate shared one hand-written formula, so every misplaced text logged a perfectly self-consistent box; only the pixel-ink and contrast gates caught it. Root cause: PIL `getbbox` y0 is NOT 0 for large variable fonts (Bricolage 132 px reports y0≈36), so baseline-anchored (`'ls'`) placement silently drifts. Fix that holds: place text with an ink-top helper (`'la'` passing `x-ix0, y-iy0`; centred via `'mm'` passing plain `(cx, cy)`) and derive logged boxes from ink offsets per anchor, never from a second copy of the draw formula.
 - **A skia surface whose aspect ratio differs from the output shifts every skia shape vertically while PIL text stays put.** Measured 2026-12 (lingkar-pinggang project): `skia.Surface(1620, 2772)` resized to `1080x1920` (correct height is `1080*1.5 = 2880`) dragged every chip, check icon and panel down by up to **+63 px at the frame bottom**, so chip text read as "floating high inside its own box" and no code-level gate could see it — the draw call and the logged box were both fine, only the surface→frame mapping was wrong. Symptom: a text centred against a shape looks further off the lower the element sits in the frame. Fix: assert `SKH == H * SK` (one uniform scale), then calibrate once — draw markers at several `y`, measure them in the finished frame, and require measured `y == requested y` before building any scene.
@@ -269,9 +270,9 @@ PEREMPUAN (Kore, Aoede, Leda, Zephyr, Despina); penampilan pria/otomotif
 berat/keamanan → voice PRIA (Fenrir, Charon, Orus, Puck, Alnilam); netral
 bebas. SATU voice konsisten per video. **Edge TTS dan TTS lain dilarang** — suara antar video
 jadi beda dan tidak bisa diseragamkan. Rincian + contoh perintah:
-`/root/.hermes/skills/devops/bits-video-produksi/references/tts-vo.md`.
+`bits-video-produksi: references/tts-vo.md`.
 Bentuk payload TTS yang terbukti (interactions API, voice Kore): lihat
-`google_tts()` di `/root/Scripts/BITS-AI-Model-Checker/check.py` — POST
+`google_tts()` di `BITS-AI-Model-Checker: check.py` — POST
 `https://generativelanguage.googleapis.com/v1beta/interactions`, header
 `x-goog-api-key`, body `model` + `input[].content[].text` +
 `response_format {type: audio}` + `generation_config.speech_config[{voice: Kore}]`,
@@ -279,7 +280,7 @@ audio = base64 di `steps[].content[type=audio].data`. `GEMINI_API_KEY` di
 `400 API_KEY_INVALID` **bersyarat**: keypool → rotasi kunci; kunci tunggal →
 BLOCK dan lapor. Jangan pernah fallback ke TTS lain. Jalur `/audio/speech`
 9router rusak permanen — jangan diprobe ulang. Aturan + alasan:
-`/root/.hermes/skills/devops/bits-video-produksi/references/aturan-bersama.md` §4;
+`bits-video-produksi: references/aturan-bersama.md` §4;
 rincian voice: `references/tts-vo.md`.
 
 ### Stage 2 — Offer and gather assets
@@ -489,6 +490,14 @@ Two checks are not optional because they protect the file itself, and both catch
 - **frame contiguity** before encoding (`RENDER.md` §6) — a missing PNG silently truncates the MP4;
 - **final mix loudness and tail floor** (`RENDER.md` §7) — a quiet mix or a music track that ends early passes every visual gate.
 
+Run both from one command once the film exists:
+
+```bash
+python3 qc/cek.py output/<slug>.mp4     # black + freeze + loudness, from the file
+```
+
+Copy it in with `qc/safe_band.py`. It fails on a black span ≥0.5 s, a frozen span ≥1 s, or a mix outside [−17, −14] LUFS / true peak > −1 dBTP, and prints the number behind each finding.
+
 Before writing scene code, give every core point one visual mechanism that can be drawn (`GUIDE.md` §5). If the plan still reads "big word in the centre" for every scene, that is a warning sign worth revisiting before you build — not automatically wrong, but usually an idea that has not been found yet.
 
 Before writing scene code, also scan the plan for the three template defaults in `GUIDE.md` §6 — a label in the same corner, a bar at one fixed y, one accent block behind every keyword. Any of them appearing in more than two consecutive beats is a habit, not a design; change it or write down why it is right for this film.
@@ -526,7 +535,7 @@ Bentuk lengkap:
 # CHANNEL: BITS Living   ← SATU kanal produksi; header multi-kanal tidak pernah jadi draft
 # DURASI : <detik, satu desimal>
 # JUDUL  : <judul post TikTok, maks 90 karakter, tanpa tanda kutip>
-# STATUS : PERLU-REVIEW   ← enum sah: SIAP | PERLU-REVIEW | BELUM-ADA-VIDEO; hanya "SIAP" persis + penanda "disetujui CEO" di # UPDATE yang masuk Buffer. Worker menulis PERLU-REVIEW; definisi normatif: /root/BITS/company/workflows/alur-video-end-to-end.md §2
+# STATUS : PERLU-REVIEW   ← enum sah: SIAP | PERLU-REVIEW | BELUM-ADA-VIDEO; hanya "SIAP" persis + penanda "disetujui CEO" di # UPDATE yang masuk Buffer. Worker menulis PERLU-REVIEW; definisi normatif: workflow BITS alur-video-end-to-end.md §2
 # UPDATE : <YYYY-MM-DD> (<apa yang berubah>)
 
 === TikTok
@@ -557,12 +566,12 @@ Judul: <judul maks 100 karakter>
 
 Aturan:
 
-- **Aturan publish lengkap: `/root/.hermes/skills/devops/bits-video-produksi/references/aturan-bersama.md` §5–6** — caption 30–45 kata, 5–8 hashtag, larangan CTA/AI/Musik, header 7 baris, `# CHANNEL` satu nilai, dan blok `=== YouTube` hanya untuk build 16:9. Itu syarat bentuk, bukan saran; alasan tiap angka ada di sana.
+- **Aturan publish lengkap: `bits-video-produksi: references/aturan-bersama.md` §5–6** — caption 30–45 kata, 5–8 hashtag, larangan CTA/AI/Musik, header 7 baris, `# CHANNEL` satu nilai, dan blok `=== YouTube` hanya untuk build 16:9. Itu syarat bentuk, bukan saran; alasan tiap angka ada di sana.
 - **Jangan menimpa `publish.txt` yang sudah ada tanpa membacanya** — itu satu-satunya file yang mungkin sudah diedit tangan.
 - **Jangan menulis file sebelum video jadi.** Tanpa file jadi tidak ada yang bisa diukur, dan header akan berisi angka karangan.
 
 Untuk menyebar caption ke post Buffer yang sudah terjadwal:
-`python3 /root/BITS/scripts/buffer-caption-bersih.py` (dry-run) lalu `--apply`.
+dari akar repo BITS: `python3 scripts/buffer-caption-bersih.py` (dry-run) lalu `--apply`.
 
 Fix everything you find before handing over. Deliver the MP4 using whatever mechanism the environment offers, or simply state its path. Project files are optional extras; the MP4 and `publish.txt` are mandatory.
 

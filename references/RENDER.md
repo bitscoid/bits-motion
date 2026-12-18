@@ -222,20 +222,20 @@ The two caps are different products, not a preference: a portrait clip runs in a
 
 1. **Generate with Gemini TTS** (needs a Gemini key). Current models: `gemini-3.8-flash-tts` (best) and `gemini-3.8-flash-lite-tts` (separate quota). If either 404s, check Google's current model list.
 
-   **Keys rotate automatically — never hardcode one key.** Quota is counted per key *per model* (free tier ≈10 TTS requests/day). The shared helper lists every key in priority order — `$GEMINI_API_KEY`, then each `/root/.hermes/keys/*.key`, then `GEMINI_API_KEY` in `/root/.hermes/.env` — and the same set is used by bits-affiliate, bits-motion, bits-hyperframes and bits-bang-motion:
+   **Keys rotate automatically — never hardcode one key.** Quota is counted per key *per model* (free tier ≈10 TTS requests/day). The shared helper lists every key in priority order — `$GEMINI_API_KEY`, then each `~/.hermes/keys/*.key`, then `GEMINI_API_KEY` in `~/.hermes/.env` — and the same set is used by bits-affiliate, bits-motion, bits-hyperframes and bits-bang-motion:
 
    ```bash
-   python3 /root/.hermes/keys/gemini_key.py     # how many keys are ready
+   python3 ~/.hermes/keys/gemini_key.py     # how many keys are ready
    ```
 
    ```python
-   import sys; sys.path.insert(0, "/root/.hermes/keys")
+   import os, sys; sys.path.insert(0, os.path.expanduser("~/.hermes/keys"))
    from gemini_key import keys
 
    daftar = keys()          # ordered, de-duplicated
    ```
 
-   On a `429` / `RESOURCE_EXHAUSTED` / `API_KEY_INVALID` response, mark that key spent and try the next one before giving up. To add capacity, drop a new file at `/root/.hermes/keys/<name>.key` (chmod 600, contents = the key alone); no code change needed. Never print a key value into logs or reports — `key#N` is enough.
+   On a `429` / `RESOURCE_EXHAUSTED` / `API_KEY_INVALID` response, mark that key spent and try the next one before giving up. To add capacity, drop a new file at `~/.hermes/keys/<name>.key` (chmod 600, contents = the key alone); no code change needed. Never print a key value into logs or reports — `key#N` is enough.
 
 The TTS API is the **Interactions** endpoint today: `POST /v1beta/interactions`, style in `input[].content[].annotations[].style`, audio in `steps[].content[].data`. The older `:generateContent` + `inlineData` shape still exists but does not carry `speech_metadata`; use it only as a fallback.
 
@@ -852,7 +852,7 @@ the text floating high or low and reads as misplacement, however good the copy i
   outline itself is counted as ink and every chip looks off-centre. Vision is not
   a substitute — it calls a 12 px misalignment "centred".
 - A finding here is a defect, not taste: fix the geometry and re-render.
-- Ready-made checker for PIL/skia frames: `/root/Skills/bits-bang-motion/scripts/chip-centring.py <frame.png> x0 y0 x1 y1` — also exports `ink_box()` for drawing; exit 1 when gaps differ beyond tolerance.
+- Ready-made checker for PIL/skia frames: `bits-bang-motion: scripts/chip-centring.py <frame.png> x0 y0 x1 y1` — also exports `ink_box()` for drawing; exit 1 when gaps differ beyond tolerance.
 
 ### Third gate: repetition pattern (flags, never rejects)
 
@@ -998,6 +998,9 @@ Use at most a few per video, always below the voiceover level, and tell the user
 - **Chips and badges: build the box from the measured content, not the reverse:** box = padding + icon + gap + text width, the whole group centred on its anchor. Hand-placing the box and the text separately measured off-centre by tens of pixels. Also: a keyword inside a chip is a *badge*, not primary text — set it in the supporting tier (≥2.5% cap height), not the primary tier, or it dwarfs the card around it.
 - **`d.text` drops tracking, but `ink_box` includes it:** a label sized with per-char tracking and then drawn as one string lands off-centre by `tracking×(n−1)/2`; computing the box width as `ink_width + tracking×(n−1)` on top inflates the box a second time. Draw tracked text per character (loop `d.text` per glyph, advancing `getlength(ch) + tracking`), and never add the tracking term to a width that already came from `ink_box` (measured 2026-11: four chips off-centre 36–67 px horizontally from one helper; after the per-char draw all four read dM ≤ 1 px).
 - **ASR homographs break keyword lookup:** matching the word `jadi` by first occurrence grabbed an earlier sentence's token (and an empty ASR artifact split one word into two), silently collapsing a scene range and leaving an 11-second stretch drawing only the closing scene — which no pixel gate flagged as wrong. Index repeated words from the END (`occ=-1`) for closings/verdicts, and after building the timeline, assert scene ranges are increasing (`a < b` for every consecutive pair).
+- **A sync gate that calls the same word lookup as the scene code can never catch a wrong occurrence index.** Measured 2026-12 (headphone project): panel text keyed on `WT("Overear")` occ=1 resolved to the intro sentence's token ~26 s earlier, so text rendered through the wrong scene while the sync gate — built from the identical lookup — stayed green (self-consistent bug, same family as the self-deriving geometry gate). Twin-word collisions (`dipakai`, `bergerak`) slipped through the same way and produced text floating before its container plus a dead beat. What caught both: a per-0.5-s pixel-evidence sweep asserting "text ink without its own panel/card = violation" against deterministic frames, plus dumping token→time per scene before rendering. Gate text-vs-container from pixels, never from a second copy of the same lookup.
+- **Group ASR segments by end-of-sentence punctuation, not by word count.** faster-whisper merged "over ear"→"Overear" and "berjam jam"→"berjam-jam", so count-based sentence mapping shifted nearly every segment boundary by one token (±0.5 s). When ASR tokens consistently end sentences with a period, regrouping the flattened token list on tokens ending `.` reproduces exact sentence boundaries without re-running ASR — word times untouched (a `perbaiki_segmen.py` pattern; assert group count == script sentence count first).
+- **`drawEllipse` does not exist on skia-python 144 Canvas — it is `drawOval`.** Probe every Canvas method with `hasattr(c, "nama")` before writing scene code; `drawArc`, `drawRRect`, `DashPathEffect.Make`, `MaskFilter.MakeBlur` all exist, `drawEllipse` does not (measured 2026-12: AttributeError only when the closing scene first rendered).
 - **Word-level width math is the collision gate's blind spot's twin:** the geometry gate only fires on the frames you sample. Run the coverage check on frames at *every* sentence midpoint, not just the sync-check moments, or an overlap that appears only while words are mid-pop stays invisible.
 - **CSS `letter-spacing` leaves a trailing space after the last glyph:** a flex-centred chip then shows its ink shifted left by ls/2 (measured dM 3–4 px at ls 4 px on Poppins). Compensate with `padding-left: <ls>px` (and per-chip vertical padding when dT > 2) — after the fix all eight chips of a real film read dM ≤ 2, dT ≤ 1.5 from the encoded MP4.
 - **GSAP `fromTo` only animates props present in the to-vars:** `{opacity: 0}` in from-vars without `opacity` in to-vars sets opacity once and never moves it — the element stays invisible for its whole scene while every DOM check passes (it has no ink to collide). Pixel-verify that an entrance actually renders before trusting its tween.
