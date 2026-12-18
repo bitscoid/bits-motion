@@ -186,9 +186,7 @@ One separator only: **the hyphen**. Spaces force shell quoting; underscores are 
 
 1. **No version suffixes.** No `_final`, `_v2`, `_fix`, `_new`, no dates. A re-render overwrites the same name.
 2. **Write the title as a title** in user-facing text (`Tiga Mitos Otak`), never as the slug. The slug is only for paths.
-3. **Keep slugs near 40 characters**, cut on whole-word boundaries. Longer is painful in a file manager.
-4. **Reduce the slug to `[a-z0-9-]`**: transliterate what you can, then strip every remaining character that is not a lowercase letter, digit, or hyphen — punctuation, quotes, ampersands, dollar signs, backticks, parentheses, commas, and dots. Turn spaces into hyphens. A slug has to survive an unquoted shell command: `&` and `$` break far more than a space does.
-5. **Always a fresh folder — never reuse an existing project.** Before writing any file, check whether the slug already exists on disk. If it does — same topic, near-identical topic, or merely a colliding name — do NOT enter, continue, revise, or overwrite that folder: pick a new slug and build a brand-new project beside it. Derive the new slug by appending the shortest distinguishing word of the new brief (`baju-kerja`, `baju-lebaran`); fall back to `-2`, `-3`, … only when no clearer word exists (`baju-muslimah-sesuai-kondisi-2`). Scan the working directory for similar-topic folders before deciding — a topic that merely resembles an existing project still gets its own folder. The single exception: the user explicitly names the existing folder for a revision (`revisi folder X`, `lanjutkan project Y`) — only then work in place and overwrite that project's own names.
+3. **Slug form, length, and the fresh-folder rule are BITS rules, not this skill's:** `bits-video-produksi: references/aturan-bersama.md` §9. Read it before creating a project root — it also covers what to do when a similar folder already exists.
 
 ### Incoming assets
 
@@ -340,7 +338,7 @@ The table above is for your own reference. What reaches the user is the Indonesi
 
 ### Stage 3 — Confirm readiness
 
-- **Script approval.** If the topic was ambiguous, or the script makes a structural choice the user has not seen (angle, number of points, tone), show it and wait for one confirmation before generating voice. When the brief is clear, proceed — stage 2's ask already covered the rest.
+- **Script approval.** When to ask is a BITS rule (`bits-video-produksi: references/aturan-bersama.md` §10): ambiguous topic or an unseen structural choice → show the script and wait for one confirmation; a clear brief proceeds without a second ask.
 - **Everything needed is present:** proceed without further questions. Treat user assets as the primary material. Tell the user in one line: `Semua bahan sudah lengkap. Saya mulai kerjakan.`
 - **Something is missing and unanswered:** ask exactly once, then continue with the documented default. Stage 2's list is the only ask; stage 3 never re-opens it. An unanswered orientation means portrait (BITS default 9:16); unanswered music means no music; unanswered reference means you pick one. Only a missing **voiceover** with no way to generate one blocks the pipeline — everything else has a stated default.
 - **The user supplies a Pinterest URL as the reference:** do not ask again — that URL is the reference. Download it and continue.
@@ -575,44 +573,9 @@ dari akar repo BITS: `python3 scripts/buffer-caption-bersih.py` (dry-run) lalu `
 
 Fix everything you find before handing over. Deliver the MP4 using whatever mechanism the environment offers, or simply state its path. Project files are optional extras; the MP4 and `publish.txt` are mandatory.
 
-**Print the delivery message in Indonesian, following this shape:**
+**Print the delivery message in Indonesian, following the shape in `bits-video-produksi: references/aturan-bersama.md` §12** (same fields, same order, in every skill):
 
-```
-Videonya sudah selesai.
-
-Berkas   : [lokasi berkas]
-Durasi   : [Y] detik
-Bingkai  : [Y×30] bingkai, 30 fps
-Ukuran   : [W]×[H] ([tegak/mendatar])
-Format   : MP4, H.264 (high), audio AAC stereo
-Batas    : [60 detik (tegak) / 300 detik (mendatar) / angka yang Anda setujui]
-Caption  : [lokasi publish.txt]
-
-Pemeriksaan
-- Tidak ada bingkai hitam maupun bingkai beku
-- Semua teks muncul setelah kata yang diucapkan
-- Tidak ada teks bertabrakan atau keluar batas aman
-- Tidak ada bagian sunyi tak disengaja di dalam narasi
-- Kenyaringan [I] LUFS, puncak [TP] dBTP, tidak pecah
-- [Tidak ada frame yang hilang / jumlah frame sesuai]
-
-Bahan yang Anda berikan
-- Suara: [nama berkas asli]
-- Musik: [nama berkas asli / saya buat sendiri]
-- Acuan gaya: [tautan atau nama berkas]
-- Gambar: [jumlah] berkas
-- Sumber gambar: [URL + lisensi per gambar / tidak ada]
-
-Yang saya buat otomatis
-- [naskah / suara / musik / elemen grafis — sebutkan yang benar-benar otomatis]
-
-Catatan
-- [musik sintetis: progresi akor, bass, dan arpeggio dibuat lewat kode — bukan lagu jadi]
-- [waktu per kata hanya perkiraan, karena pengenalan suara tidak tersedia]
-- [berkas antara sudah dihapus]
-
-Kalau ada yang ingin diubah, sebutkan bagiannya dan saya buat ulang.
-```
+The full block lives in `bits-video-produksi: references/aturan-bersama.md` §12 — copy it verbatim; do not restate it here.
 
 Omit any line that does not apply. Never leave a section empty just to fill the shape — a shorter honest message beats a padded one. Every number in it must come from measuring the exported file, never from memory or estimate.
 
