@@ -36,14 +36,14 @@ y 250..1536` (972×1286, **60% of the frame**), readable text above 28% from the
 55% of the height the action rail pulls the right edge to 88% (`x ≤ 950`). Checked by
 `qc/safe_band.py`; see *Typography geometry* below.
 
-Longer only when you ask. Orientation is chosen in stage 1, before the script is written, because it sets the cap; a supplied reference must match that orientation and never changes it. Without an answer it asks once, then defaults to **1920×1080** landscape.
+Longer only when you ask. Orientation is chosen in stage 1, before the script is written, because it sets the cap; a supplied reference must match that orientation and never changes it. Without an answer it asks once, then defaults to **9:16 portrait (`1080×1920`)**.
 
 ---
 
 ## 🚀 Quick start
 
 ```bash
-# 1. install into your agent's skill directory
+# 1. clone into your agent's skills directory (example: opencode; Claude Code uses ~/.claude/skills/)
 git clone https://github.com/bitscoid/bits-motion.git \
   ~/.config/opencode/skills/bits-motion
 
@@ -57,6 +57,8 @@ python3 -c "import skia; print('skia', skia.__version__)"
 ```
 
 That's the whole interface. No config file, no CLI flags, no build step. The full environment probe — ASR, fonts, network, API key — is `references/RENDER.md` §1.
+
+**Shared rules dependency.** This skill points to the shared BITS rules in the `bits-video-produksi` skill (`references/aturan-bersama.md` §1–14, `references/pembagian-aturan.md`, `references/gaya-explainers.md`). Install that skill alongside this one so those references resolve.
 
 ---
 

@@ -57,7 +57,7 @@ Rules:
   .content { position: absolute; inset: 13% 5% 20% 5%; }
   ```
 
-  The bottom margin is wider than the top because that is where the **main short-form platforms** stack their UI — caption, username, audio ticker, progress bar, OS gesture bar — while the top carries only a header. (This box is for short-form posts; a 15 s Story reserves a little more.) The numbers are BITS rules, not this skill's taste: `bits-video-produksi: references/aturan-bersama.md` §11 is the normative copy, and `qc/safe_band.py` (or `qc/safe-band-check.mjs` in Remotion, `qc/safe_band.py` in HyperFrames) proves they have not drifted.
+  The bottom margin is wider than the top because that is where the **main short-form platforms** stack their UI — caption, username, audio ticker, progress bar, OS gesture bar — while the top carries only a header. (This box is for short-form posts; a 15 s Story reserves a little more.) The numbers are BITS rules, not this skill's taste: `bits-video-produksi: references/aturan-bersama.md` §11 is the normative copy, and `qc/safe_band.py` proves they have not drifted (same gate in motion, HyperFrames and bang; `qc/safe_band.mjs` in Remotion).
 
   **One asymmetry survives, and it is not a margin — it is the action rail.** TikTok and Shorts draw like / comment / share / audio in a strip down the lower right. Below **55% of the frame height** (`y > 1056`) that strip pulls the right edge in to **88%** (`x ≤ 950`). Above the line the full 5% margin applies, so titles and top-half composition keep the whole width.
 
