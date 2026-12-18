@@ -329,6 +329,7 @@ Disk and time scale with the cap: a 300 s landscape video is **9000 PNG frames**
 | **`references/GUIDE.md`** | creative direction — typography, animation, transitions, turning ideas into visuals |
 | **`references/RENDER.md`** | engineering — environment, fonts, ffmpeg, and the QC gates |
 | **`references/CRAFT.md`** | craft — curves per role, the carrier contract, review flags |
+| **`references/PREMIUM-3D.md`** | premium 3D recipe — Blender/3D plates or pseudo-3D in skia/PIL |
 
 The measured numbers live with the rule they protect; the creative freedoms live in `GUIDE.md`. Neither pretends to be the other.
 

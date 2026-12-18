@@ -517,6 +517,7 @@ Read both reference documents before building anything:
 - `references/type-presets.md` — eight type registers (display + meta + accent + cap ratio); a starting point, never a cage. This skill picks the family directly in scene code, so there is no preset variable and no gate: `bits-video-produksi: references/aturan-bersama.md` §8.
 - `references/RENDER.md` — environment check, fonts, the render pipeline (PIL for text, skia for shapes), ffmpeg commands, verification.
 - `references/CRAFT.md` — easing functions per role, velocity continuity, the carrier contract for transitions, and the review flags (POP/STUTTER/HITCH/…).
+- `references/PREMIUM-3D.md` — built-in premium 3D recipe: pre-rendered Blender/3D plates or pseudo-3D in skia/PIL (materials, lighting, post, camera, checklist).
 
 **Shipped gates, plus your own when needed.** The rules are complete in prose: safe area, two-tier cap height, WCAG contrast, text collision (coverage), and repetition patterns — all in `GUIDE.md` §2 and `RENDER.md` §7. Three of them now ship as scripts; copy the whole `qc/` folder into the project:
 
