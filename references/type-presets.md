@@ -26,7 +26,7 @@ pilihan yang harus diambil dengan alasanlah yang mengubah.
 | Preset | Cocok untuk | Display | Meta | Accent | capRatio (D / M / A) |
 |---|---|---|---|---|---|
 | `playful-rounded` | topik ringan: makanan, kebiasaan, anak, sains sehari-hari | Fredoka 600 | JetBrains Mono 500 | Caveat 700 | 0,71 / 0,73 / 0,66 |
-| `playful-bold` | energik tapi hangat: fitness, produktivitas, how-to | Baloo Two 700 | Nunito 700 | Patrick Hand 400 | 0,69 / 0,71 / 0,68 |
+| `playful-bold` | energik tapi hangat: fitness, produktivitas, how-to | Baloo 2 700 | Nunito 700 | Patrick Hand 400 | 0,69 / 0,71 / 0,68 |
 | `poster-display` | budaya, musik, opini — judul adalah desainnya | Shrikhand 400 | Poppins 600 | Caveat 700 | 0,70 / 0,70 / 0,66 |
 | `editorial` | esai, sejarah, analisis — suaranya tertulis | Fraunces 700 | JetBrains Mono 500 | Caveat 700 | 0,70 / 0,73 / 0,66 |
 | `archival` | finansial, hukum, dokumen, arsip | Libre Caslon Text 700 | Space Mono 700 | Kalam 700 | 0,68 / 0,71 / 0,68 |

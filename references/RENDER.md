@@ -14,6 +14,11 @@ Read this before building and rendering. All commands are examples — adapt fil
 9. Common traps
 10. Cleanup after delivery
 
+The easing/curve vocabulary, velocity continuity, the carrier contract for
+transitions, and the review flags live in `references/CRAFT.md` — read it
+before scene code (§5 here defines the formulas; CRAFT says when each one is
+the right move).
+
 ## 1. Environment check
 
 Run this first and plan around the result:
@@ -675,9 +680,20 @@ ffmpeg -hide_banner -nostats -i output/<slug>.mp4 -af ebur128=peak=true -f null 
 
 Target: **I between −17 and −14 LUFS** (a −16 LUFS voiceover with ducked music lands near −16, measured −16.0 on a 28 s build) and **true peak ≤ −1 dBTP**. A build with the voiceover turned down to 15% measured **−32.5 LUFS** — that is the failure this gate exists for. Report both numbers in the delivery message; `max_volume` alone does not describe loudness.
 
-**Write the sync, geometry, and repetition checks yourself when needed.** The rules are complete in prose below and in `GUIDE.md` §2: safe area 4%, two-tier cap height, contrast per role, collision cover, repetition patterns. Translate them into code against the shapes your own scene code draws.
+**Shipped gates plus your own when needed.** The sync and geometry rules below ship as scripts in the skill's `qc/` — copy the folder into the project and run them:
 
-Suggested shape: collect every text bbox during render, then inspect at the end. Two checks are hard requirements — frame contiguity before encoding (§6) and the loudness/tail floor above. Everything in this section is **advice, not PASS/FAIL**: collect findings, print them, and decide. A gate that stops the script on the first finding hides the other four.
+```bash
+cp -r <skill>/qc/ ./qc/
+python3 qc/sync_gate.py       # +0.10 s present / −0.15 s absent, from qc/sync-cases.json
+python3 qc/geometry_gate.py   # safe area, portrait box, rail, read line, cap height, collision
+python3 qc/safe_band.py       # box constants vs the prose
+```
+
+`qc/frame_probe.py` is the shared loader both gates use: it imports `render.py`, resolves the frame entry point — `frame_at(t)`, `render_frame(t)`, `frame(t)`, `render(t)` with a time parameter; `frame(i)`, `render_frame(i)` with an index; `render_frame(i, total, dur)` — wraps `ImageDraw.ImageDraw.text`, and records every string, ink box, font size, cap height and fill as it is drawn. Projects whose `main()` builds globals the frames need expose a zero-argument `setup()`, or the operator lists existing builders in order: `BITS_FRAME_SETUP="init_globals,build_assets" python3 qc/sync_gate.py`. A `render.py` without an `if __name__ == "__main__":` guard is refused — importing it would run the render.
+
+The prose below is the normative copy; the scripts enforce it. What they do NOT cover — contrast (the background under a glyph is a composite the hook cannot see), repetition patterns, and any shape-specific check — stays yours: the recipes below are the pattern to copy.
+
+Two checks are hard requirements — frame contiguity before encoding (§6) and the loudness/tail floor above. Findings are advice: collect them, print them, and decide. The shipped gates exit 1 so CI is honest, and `--report` prints the same findings without failing; a finding is a reason to fix the scene or to keep it and say why. A gate that stops the script on the first finding hides the other four — collect all of them first.
 
 ```python
 findings = []
@@ -690,7 +706,7 @@ def check(ok, msg):
 print("\n".join(findings) if findings else "no findings")
 ```
 
-How to capture drawn text: wrap `ImageDraw.ImageDraw.text` — every text goes through it.
+How to capture drawn text: wrap `ImageDraw.ImageDraw.text` — every text goes through it. `qc/frame_probe.py` ships this hook for the two gates; the snippet below is the same idea for a custom check.
 
 **Sync gate.** For each key text prove two things: it exists at `word_time + 0.10` and does not exist at `word_time − 0.15` (the window is tunable; what matters is its asymmetry — 0.1 s late beats appearing early). Capture all drawn text by wrapping the text call, then match by text name.
 

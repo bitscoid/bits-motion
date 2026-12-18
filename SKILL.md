@@ -26,6 +26,13 @@ The six BITS job types are defined once in `bits-video-produksi: references/atur
 | Intro / outro | no — `bits-bang-motion` |
 | Title / lower third | no — `bits-bang-motion` |
 
+Explainer styles are shared vocabulary too: the six explainer styles and ten
+visual directions are defined once in `bits-video-produksi: references/aturan-bersama.md`
+§14. This skill has no HTML starter (that lives in `bits-bang-motion`); the
+style is the design direction you take into the choices in `references/GUIDE.md`.
+Pick one style for the topic and one visual direction, never repeat the same
+direction two videos running.
+
 ## Never split this workflow across agents
 
 Execute every stage in one session: script, assets, sync, render, QC. Do not hand a stage to a subagent, task tool, or another agent — the timing table, the render function, and the QC numbers have to stay in the same context. On an orchestrated host, this workflow is the orchestrator's own work, not a delegated task.
@@ -70,7 +77,10 @@ Every project follows the BITS workflow `struktur-proyek-video.md`. In short:
   audio/                     voiceover.wav, music.wav, words.json
   assets/                    fonts, images, material
   output/                    the ONLY place for <slug>.mp4 and publish.txt
-  qc/                        checking scripts (copy qc/ from this skill)
+  qc/                        checking scripts (copy qc/ from this skill:
+                             cek.py, safe_band.py, sync_gate.py,
+                             geometry_gate.py, frame_probe.py,
+                             sync-cases.json — fill the cases per film)
   work/                      intermediates; safe to delete
 ```
 
@@ -498,8 +508,18 @@ Read both reference documents before building anything:
 - `references/GUIDE.md` — creative direction, typography, asset animation, transitions, **translating ideas into visuals (§5), cross-scene variation (§6)**, audio mixing.
 - `references/type-presets.md` — eight type registers (display + meta + accent + cap ratio); a starting point, never a cage. This skill picks the family directly in scene code, so there is no preset variable and no gate: `bits-video-produksi: references/aturan-bersama.md` §8.
 - `references/RENDER.md` — environment check, fonts, the render pipeline (PIL for text, skia for shapes), ffmpeg commands, verification.
+- `references/CRAFT.md` — easing functions per role, velocity continuity, the carrier contract for transitions, and the review flags (POP/STUTTER/HITCH/…).
 
-**Write QC checks yourself** when you need them. The rules are already complete in prose: safe area, two-tier cap height, WCAG contrast, text collision (coverage), and repetition patterns — all in `GUIDE.md` §2 and `RENDER.md` §7. Translate them into code against the shapes your own scene code draws. Every project has its own shapes. Copy `qc/safe_band.py` into the project as the one fixed check — it asserts the portrait content box and the action rail so the numbers cannot drift from the prose, and costs milliseconds.
+**Shipped gates, plus your own when needed.** The rules are complete in prose: safe area, two-tier cap height, WCAG contrast, text collision (coverage), and repetition patterns — all in `GUIDE.md` §2 and `RENDER.md` §7. Three of them now ship as scripts; copy the whole `qc/` folder into the project:
+
+```bash
+cp -r <skill>/qc/ ./qc/
+python3 qc/sync_gate.py       # keyword on screen at its word, not before (needs qc/sync-cases.json)
+python3 qc/geometry_gate.py   # safe area, portrait box, rail, read line, cap height, collision
+python3 qc/safe_band.py       # box + rail constants match the prose, in ms
+```
+
+`sync_gate.py` reads `qc/sync-cases.json` — one `{"text", "t_vo"}` entry per keyword the film draws, `t_vo` in voiceover seconds. It ships empty and **refuses an empty list** (a gate that checks nothing is not a gate): sample the script, type what the scenes actually draw, and keep ASR spelling out of it. `geometry_gate.py` resolves the project's frame entry point itself (`frame_at(t)`, `render_frame(t)`, `render_frame(i)`, `render_frame(i, total, dur)` all work; set `BITS_FRAME_SETUP="init_globals,build_assets"` when main() builds globals the frames need — see `references/RENDER.md` §7). Both exit 1 on findings and print `--report` findings without failing; findings are advice — fix the scene or write the reason beside the beat. Contrast and repetition stay in your hands: every project has its own shapes (contrast recipe in `RENDER.md` §7).
 
 Two checks are not optional because they protect the file itself, and both catch failures that look fine on screen:
 - **frame contiguity** before encoding (`RENDER.md` §6) — a missing PNG silently truncates the MP4;
@@ -511,7 +531,7 @@ Run both from one command once the film exists:
 python3 qc/cek.py output/<slug>.mp4     # black + freeze + loudness, from the file
 ```
 
-Copy it in with `qc/safe_band.py`. It fails on a black span ≥0.5 s, a frozen span ≥1 s, or a mix outside [−17, −14] LUFS / true peak > −1 dBTP, and prints the number behind each finding.
+`qc/cek.py` is part of the same `qc/` copy. It fails on a black span ≥0.5 s, a frozen span ≥1 s, or a mix outside [−17, −14] LUFS / true peak > −1 dBTP, and prints the number behind each finding.
 
 Before writing scene code, give every core point one visual mechanism that can be drawn (`GUIDE.md` §5). If the plan still reads "big word in the centre" for every scene, that is a warning sign worth revisiting before you build — not automatically wrong, but usually an idea that has not been found yet.
 
@@ -528,7 +548,7 @@ Inspect the exported MP4 from start to finish, not just the timeline editor:
 5. Music supports and speech stays dominant.
 6. No black frames, **undocumented** frozen frames, glitches, or unintended audio defects.
 7. The MP4 plays. Actual duration equals the stage-4 total (never over the active cap), frame count = duration × 30, 30 fps, codec and resolution per spec, nothing after the final second, and the cap in use is stated (60 s portrait, 300 s landscape, or the number the user approved). All of it proven from the exported file's metadata.
-8. The measurements in `references/RENDER.md` §7 are run and reported: sync (no text appears before its word), geometry (safe area, cap height, collision, contrast), audio (no dead air inside the speech region; music present in the tail when music exists; mix I ∈ [−17, −14] LUFS, true peak ≤ −1 dBTP), and repetition pattern (flag only, your call). Two of them are hard requirements — frame contiguity before encoding, and the finished loudness and tail floor. The rest are advisory: report the numbers and the decision you made from them.
+8. The measurements in `references/RENDER.md` §7 are run and reported: sync and geometry via the shipped gates (`qc/sync_gate.py` with cases filled, `qc/geometry_gate.py`), audio (no dead air inside the speech region; music present in the tail when music exists; mix I ∈ [−17, −14] LUFS, true peak ≤ −1 dBTP, `qc/cek.py`), and repetition pattern (flag only, your call). Two of them are hard requirements — frame contiguity before encoding, and the finished loudness and tail floor. The rest are advisory: report the numbers and the decision you made from them.
 9. `output/publish.txt` exists and every block in it is copy-paste ready — see *Publish copy* below. It is part of the deliverable, not an extra.
 
 Check the creative side with your eyes, not a script: open a contact sheet of the export sized from the actual duration — recipe and grid sizing in `references/RENDER.md` §7. If the main model cannot see it, hand the sheet to the `vision` subagent — one call, *Vision routing*. If every thumbnail looks like the same pattern with different words, composition variation is insufficient (`GUIDE.md` §6) — fix it before delivery.

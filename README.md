@@ -168,6 +168,7 @@ Word-count estimation is the documented fallback, clearly labelled as approximat
 - **Cap height**, not font size: **4%** of the short side for primary text, **2.5%** for supporting text (1080p landscape → 43 px / 27 px). Measured once per face (`font.getbbox("H")`), never from a string's bbox
 - Centring is measured from the glyph box, never delegated blindly to `anchor="mm"`
 - Text collision checked by **coverage of the smaller box (< 0.02)**, not IoU — IoU 0.16 lets a 20% line overlap pass
+- **Shipped gates**: `qc/sync_gate.py` (keyword at its spoken word, from `qc/sync-cases.json`), `qc/geometry_gate.py` (safe area, box, rail, read line, cap height, collision), `qc/safe_band.py` (constants), `qc/cek.py` (black/freeze/loudness from the MP4). Copy the `qc/` folder into the project; the sync cases ship empty and the gate refuses an empty list
 
 </details>
 
@@ -279,6 +280,7 @@ Disk and time scale with the cap: a 300 s landscape video is **9000 PNG frames**
 | **`SKILL.md`** | the workflow — 7 stages, decision tables, ready-to-print user messages |
 | **`references/GUIDE.md`** | creative direction — typography, animation, transitions, turning ideas into visuals |
 | **`references/RENDER.md`** | engineering — environment, fonts, ffmpeg, and the QC gates |
+| **`references/CRAFT.md`** | craft — curves per role, the carrier contract, review flags |
 
 The measured numbers live with the rule they protect; the creative freedoms live in `GUIDE.md`. Neither pretends to be the other.
 
