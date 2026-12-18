@@ -481,7 +481,7 @@ Vary the rhythm: an opening that grabs, a dynamic middle, a closing that satisfi
 
 Read both reference documents before building anything:
 - `references/GUIDE.md` — creative direction, typography, asset animation, transitions, **translating ideas into visuals (§5), cross-scene variation (§6)**, audio mixing.
-- `references/type-presets.md` — eight type registers (display + meta + accent + cap ratio); a starting point, never a cage.
+- `references/type-presets.md` — eight type registers (display + meta + accent + cap ratio); a starting point, never a cage. This skill picks the family directly in scene code, so there is no preset variable and no gate: `bits-video-produksi: references/aturan-bersama.md` §8.
 - `references/RENDER.md` — environment check, fonts, the render pipeline (PIL for text, skia for shapes), ffmpeg commands, verification.
 
 **Write QC checks yourself** when you need them. The rules are already complete in prose: safe area, two-tier cap height, WCAG contrast, text collision (coverage), and repetition patterns — all in `GUIDE.md` §2 and `RENDER.md` §7. Translate them into code against the shapes your own scene code draws. Every project has its own shapes. Copy `qc/safe_band.py` into the project as the one fixed check — it asserts the portrait content box and the action rail so the numbers cannot drift from the prose, and costs milliseconds.
