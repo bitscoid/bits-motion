@@ -9,6 +9,23 @@ Turn one topic into a finished motion-graphics video (MP4) — not a storyboard,
 
 **Language split.** Documents in this skill are English. Everything the user reads — chat messages, script drafts, delivery summary — is Indonesian. File contents (script, comments) follow the naming rules in *Project layout*.
 
+## Where the rules live
+
+Two homes, one test. A rule any engine can violate, whose number is the same on every engine, and that can be checked without opening render code lives in `bits-video-produksi: references/aturan-bersama.md`; this skill points to it and never restates it. Everything else — the engine, the shape of the code, script names, library traps — lives here. The test and the full map: `bits-video-produksi: references/pembagian-aturan.md`.
+
+## Job types
+
+The six BITS job types are defined once in `bits-video-produksi: references/aturan-bersama.md` §13. This pipeline serves two of them; the other four need a music-driven, no-VO pipeline this skill does not carry, so they route to the skill that has one.
+
+| Type | This skill |
+|---|---|
+| Explainer | **yes** — the default pipeline: VO + word timing + captions |
+| Kinetic typography | **yes** — same narrated pipeline (VO + word timing), the text is the subject; music-only lyrics are a no-VO job, so `bits-bang-motion` |
+| Opener / product promo | no — `bits-bang-motion` |
+| Bumper / ident / logo sting | no — `bits-bang-motion` |
+| Intro / outro | no — `bits-bang-motion` |
+| Title / lower third | no — `bits-bang-motion` |
+
 ## Never split this workflow across agents
 
 Execute every stage in one session: script, assets, sync, render, QC. Do not hand a stage to a subagent, task tool, or another agent — the timing table, the render function, and the QC numbers have to stay in the same context. On an orchestrated host, this workflow is the orchestrator's own work, not a delegated task.
@@ -573,9 +590,7 @@ dari akar repo BITS: `python3 scripts/buffer-caption-bersih.py` (dry-run) lalu `
 
 Fix everything you find before handing over. Deliver the MP4 using whatever mechanism the environment offers, or simply state its path. Project files are optional extras; the MP4 and `publish.txt` are mandatory.
 
-**Print the delivery message in Indonesian, following the shape in `bits-video-produksi: references/aturan-bersama.md` §12** (same fields, same order, in every skill):
-
-The full block lives in `bits-video-produksi: references/aturan-bersama.md` §12 — copy it verbatim; do not restate it here.
+**Delivery message.** Print it in Indonesian, following the shape in `bits-video-produksi: references/aturan-bersama.md` §12 — the full block, its field order and the "measured, not status" rule live there; copy it verbatim and never restate it here.
 
 Omit any line that does not apply. Never leave a section empty just to fill the shape — a shorter honest message beats a padded one. Every number in it must come from measuring the exported file, never from memory or estimate.
 
