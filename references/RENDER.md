@@ -423,7 +423,7 @@ Search in this order — do not stop at the first failure:
 1. **Search with `motion graphics` plus the topic**, e.g. `https://id.pinterest.com/search/pins/?rs=typed&q=motion+graphics+<topik>` (or `pinterest.com pin <topic keywords> motion graphics video` through a web search; Indonesian and English). Collect 5+ candidate pin URLs before downloading.
 2. **Judge fit, not just relevance.** Compare each candidate against the topic's character: is the palette right for this subject? Is the typography at the right register (serious, playful, archival, technical)? Is the motion pace suited to the narration? Pick the closest.
 3. **If nothing fits well, take something loosely related** — same broad mood or same kind of subject matter, even if the content differs. A calm paper-craft pin is a better style anchor for a serious topic than an energetic neon clip that happens to share keywords.
-4. **If even that fails, design the style yourself.** Choose palette, typography, and motion language from the topic and say so in one line, e.g. `Tidak ada acuan yang cocok, jadi saya tentukan sendiri: latar gelap, aksen hangat, tipografi tebal.` A self-designed style is legitimate; an unannounced one is not.
+4. **If even that fails, design the style yourself.** Choose palette, typography, and motion language from the topic and say so in one line, e.g. `Tidak ada acuan yang cocok, jadi saya tentukan sendiri: latar gelap, aksen hangat, tipografi tebal.` A self-designed style is valid; an unannounced one is not.
 
 Download candidates one at a time until one works:
 

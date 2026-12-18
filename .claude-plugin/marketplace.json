@@ -1,0 +1,35 @@
+{
+  "name": "bits-motion",
+  "description": "BITS Motion \u2014 an agent skill for python-rendered motion graphics (PIL + skia + ffmpeg) for kinetic typography (default) and explainer videos \u2014 MP4 plus publish.txt, with built-in sync, geometry and type gates.",
+  "owner": {
+    "name": "BITS"
+  },
+  "plugins": [
+    {
+      "name": "bits-motion",
+      "source": "./",
+      "displayName": "BITS Motion",
+      "description": "Python-rendered motion graphics (PIL + skia + ffmpeg) for kinetic typography (default) and explainer videos \u2014 MP4 plus publish.txt, with built-in sync, geometry and type gates.",
+      "version": "1.0.0",
+      "author": {
+        "name": "BITS",
+        "url": "https://github.com/bitscoid"
+      },
+      "homepage": "https://github.com/bitscoid/bits-motion",
+      "license": "MIT",
+      "keywords": [
+        "motion-graphics",
+        "kinetic-typography",
+        "explainer",
+        "python",
+        "pil",
+        "skia",
+        "video"
+      ]
+    }
+  ],
+  "author": {
+    "name": "BITS",
+    "url": "https://github.com/bitscoid"
+  }
+}

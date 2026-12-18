@@ -1,6 +1,13 @@
 ---
 name: bits-motion
 description: Creates finished motion-graphics videos — kinetic typography by default, or an explainer — (MP4, H.264 + AAC, 30 fps) from a single topic, rendered by a Python build script (PIL + skia + ffmpeg) — no HTML, no React, no GSAP, no headless browser. Use this when there is no browser toolchain available or the build should be a plain `python3 render.py`. Duration follows the voiceover, capped by orientation — 60 seconds for portrait (Reels/TikTok/Shorts), 5 minutes for landscape (YouTube) — and longer only when the user asks. The agent decides orientation with the script, writes the voiceover script first, then offers and gathers assets (recorded voiceover, supporting images, style reference video, background music), synchronises everything, renders the MP4, and verifies the duration from the exported file. Trigger this skill whenever the user wants a motion graphic, an animated explainer, kinetic typography, or a short explainer video about any topic — including phrases like "make a motion graphic about ...", "short explainer video" — or hands over audio, images, or a reference video to be turned into a video, even if the skill is never named. All communication with the user is in Indonesian; every document in this skill is in English.
+metadata:
+  author: BITS
+  author_url: https://github.com/bitscoid
+  version: "1.0.0"
+  updated: "2026-12-18"
+  homepage: https://github.com/bitscoid/bits-motion
+
 ---
 
 # BITS Motion Graphics
@@ -36,7 +43,7 @@ Asset analysis (stage 4), reference-frame reading (stage 4), and QC contact shee
 
 1. **Try it directly first.** The main session reads the image itself. Most runs stop here; no subagent, no extra hop.
 
-   **Hermes host:** `auxiliary.vision` sudah dipin ke model bervisi (`9router` / `satu`) di semua profil. Panggil tool `vision_analyze` langsung — itu jalur vision-nya, tanpa subagent dan tanpa `opencode`. Hanya kalau `vision_analyze` sendiri error, lanjut ke langkah 3.
+**Hermes host:** `auxiliary.vision` has been pinned to the vision model (`9router` / `satu`) in all profiles. Call the `vision_analyze` tool directly — that's the vision path, no subagents and no `opencode`. Only if `vision_analyze` itself has an error, go to step 3.
 2. **Recognise the failure.** The model cannot see, whatever the model list says. Treat any of these as *no vision*:
    - `content` comes back **empty** with no tool calls;
    - the reply says it cannot see the image;
@@ -89,7 +96,7 @@ the completeness checker read nothing else. File names are lowercase English: `v
 | Frame rate | 30 fps, constant |
 | Frame count | duration × 30, exact. Example: 43 s = 1290 frames |
 | Format | MP4, H.264 video (high profile), AAC audio, stereo |
-| Ukuran file | **< 20 MB wajib** (CEO BITS 5 Des 2026). Lebih → encode ulang `libx264 -crf 24 -preset slow -maxrate 2.3M -bufsize 4.6M -pix_fmt yuv420p -c:a copy -movflags +faststart` — encode ke berkas sementara lalu `mv` menimpa nama final (nama immutable), audio disalin utuh, tulis `# CATATAN ENCODE : <sebelum> -> <sesudah>` di `output/publish.txt`. Deliverable di atas 20 MB = gagal QC. Kenyaringan campuran di luar [−17,−14] LUFS diperbaiki cara sama tapi audio-only: `-c:v copy -af volume=<dB> -c:a aac -b:a 192k` lalu `mv` — terukur 2026-12-07: mix −14,9 → −16,0 LUFS tanpa re-render, durasi dan piksel identik |
+| File size | **< 20 MB required** (BITS CEO 5 Dec 2026). More → re-encode `libx264 -crf 24 -preset slow -maxrate 2.3M -bufsize 4.6M -pix_fmt yuv420p -c:a copy -movflags +faststart` — encode to temporary file then `mv` overwrites final name (immutable name), audio is copied intact, writes `# CATATAN ENCODE : <sebelum> -> <sesudah>` in Deliverable above 20 MB = QC failure. Mixed loudness outside [−17,−14] LUFS fixed the same way but audio-only: `-c:v copy -af volume=<dB> -c:a aac -b:a 192k` then
 | Loudness | finished mix I ∈ [−17, −14] LUFS, true peak ≤ −1 dBTP |
 
 > The numbers in this table are a summary of `bits-video-produksi: references/aturan-bersama.md` §2–3. Where they disagree, that file wins — it is the one place the four skills share.
@@ -113,8 +120,8 @@ A new rule belongs here only if it satisfies **both**:
 A rule that passes (1) but fails (2) is a restriction, not a standard. Rejected examples: "overshoot must be 1.16", "the hook must be 3 seconds", "scenes must be 2–6 seconds", "the palette must be cream".
 
 - **Measured and reported:** text timing follows the spoken words; text inside a shape — chip, badge, tag, card, button — is centred both ways by the glyph ink box, never by a fixed offset (`references/RENDER.md` §7); no text collides or leaves the safe area; cap height meets the threshold; contrast meets the threshold; no dead audio inside the speech region; mix loudness inside the stated band; frame count is exact. Two of these are hard requirements (frame contiguity before encoding, finished loudness and tail floor); the rest inform your decision.
-- **Tanpa teks identitas di dalam frame (CEO 30 Nov):** jangan menggambar `BITS Style/Tech/Living`, nama kategori (`Perawatan Tubuh`), handle akun, atau baris kanal-kategori sebagai kicker/eyebrow/label sudut di frame.
-- **Tanpa nomor langkah dan judul step (CEO 6 Des 2026):** kicker/eyebrow adegan DILARANG dalam bentuk apa pun — `01 — DAPUR`, `02 — SATU JALUR`, judul bab, label section. Frame hanya berisi konten dunia adegan; pergantian bab disampaikan lewat visual, bukan label.
+- **No identifying text in the frame (CEO Nov 30):** do not draw `BITS Style/Tech/Living`, category name (`Perawatan Tubuh`), account handle, or category-channel row as kicker/eyebrow/corner label in the frame.
+- **Without step numbers and step titles (CEO 6 Dec 2026):** kicker/eyebrow scenes are PROHIBITED in any form — `01 — DAPUR`, `02 — SATU JALUR`, chapter titles, section labels. Frames contain only the world content of the scene; Chapter changes are conveyed through visuals, not labels.
 - **Free (your call):** palette, scene count, transition order, **font choice and typeface family**, mood, text placement, cut rhythm, animation duration, overshoot amount, whether an idea needs words at all.
 
 Every number left in these documents **protects** something (legibility, safe area, contrast, encoder behaviour). If you find a number that dictates taste, treat it as a bug in this document: skip it and say so.
@@ -280,32 +287,34 @@ Batas: [60 / 300 / angka yang Anda setujui] detik
 
 `N` follows the target length: one sharp point for a 60-second portrait clip, three or more points (one beat each) for a five-minute landscape script. Two is not a default — the template shows a range on purpose.
 
-The label line before the script is not optional: it tells the user, before any work, which cap the script is being written against. If the orientation is still unknown when the script is ready, say so on that line (`Format: belum ditentukan — saya pakai tegak (maksimal 60 detik)`) and let them correct it.
+The label line before the script is not optional: it tells the user, before any work, which label the script is being written against. If the orientation is still unknown when the script is ready, say so on that line (`Format: belum ditentukan — saya pakai tegak (maksimal 60 detik)`) and let them correct it.
 
 The `[Hook]` / `[Inti N]` / `[Penutup]` labels exist only for display and scene-timing maps. When generating TTS (yourself, or by handing the script to the user), send the text **without** labels — labels get read aloud. See `references/RENDER.md` §3.
 
-### TTS — satu aturan BITS
+### TTS — one BITS rule
 
-Voiceover BITS wajib **Gemini TTS** `gemini-3.8-flash-tts` (cadangan
-`gemini-3.8-flash-lite-tts`), instruksi bahasa Indonesia ditulis
-eksplisit di permintaan. Voice DIPILIH PER AUDIENS (CEO BITS 6 Des 2026, bukan
-Kore baku): kecantikan/skincare/produk wanita/ibu-anak/keluarga → voice
-PEREMPUAN (Kore, Aoede, Leda, Zephyr, Despina); penampilan pria/otomotif
-berat/keamanan → voice PRIA (Fenrir, Charon, Orus, Puck, Alnilam); netral
-bebas. SATU voice konsisten per video. **Edge TTS dan TTS lain dilarang** — suara antar video
-jadi beda dan tidak bisa diseragamkan. Rincian + contoh perintah:
+BITS voiceover uses **Gemini TTS** `gemini-3.8-flash-tts` (fallback
+`gemini-3.8-flash-lite-tts`), with Indonesian language instructions written
+explicitly in the request. The voice is chosen per audience (BITS CEO, 6 Dec 2026;
+no standard Kore): beauty, skincare, women's products, mother-and-child, family →
+FEMALE voice (Kore, Aoede, Leda, Zephyr, Despina); men's grooming, heavy automotive,
+safety → MALE voice (Fenrir, Charon, Orus, Puck, Alnilam); neutral topics → any voice.
+ONE consistent voice per video. **Edge TTS and all other TTS are prohibited** — voices
+would differ between videos and could not be standardised. Details and example command:
 `bits-video-produksi: references/tts-vo.md`.
-Bentuk payload TTS yang terbukti (interactions API, voice Kore): lihat
-`google_tts()` di `BITS-AI-Model-Checker: check.py` — POST
-`https://generativelanguage.googleapis.com/v1beta/interactions`, header
-`x-goog-api-key`, body `model` + `input[].content[].text` +
-`response_format {type: audio}` + `generation_config.speech_config[{voice: Kore}]`,
-audio = base64 di `steps[].content[type=audio].data`. `GEMINI_API_KEY` di
-`400 API_KEY_INVALID` **bersyarat**: keypool → rotasi kunci; kunci tunggal →
-BLOCK dan lapor. Jangan pernah fallback ke TTS lain. Jalur `/audio/speech`
-9router rusak permanen — jangan diprobe ulang. Aturan + alasan:
-`bits-video-produksi: references/aturan-bersama.md` §4;
-rincian voice: `references/tts-vo.md`.
+
+Proven payload shape (interactions API, voice Kore): see `google_tts()` in
+`BITS-AI-Model-Checker: check.py` — POST `https://generativelanguage.googleapis.com/v1beta/interactions`,
+header `x-goog-api-key`, body `model` + `input[].content[].text` +
+`response_format {type: audio}` + `generation_config.speech_config[{voice: Kore}]`;
+audio is base64 in `steps[].content[type=audio].data`. `GEMINI_API_KEY` is read from
+the environment (or, on BITS hosts, the key-pool helper).
+
+`400 API_KEY_INVALID` handling: keypool → rotate keys; single key → BLOCK and report.
+Never fall back to another TTS. The `/audio/speech` 9router route is permanently
+broken — never probe it again. Rules and reasons:
+`bits-video-produksi: references/aturan-bersama.md` §4; voice details:
+`bits-video-produksi: references/tts-vo.md`.
 
 ### Stage 2 — Offer and gather assets
 
@@ -555,12 +564,12 @@ Check the creative side with your eyes, not a script: open a contact sheet of th
 
 ### Publish copy — `output/publish.txt`
 
-Setiap delivery menulis file ini. Isinya dikunci oleh keputusan CEO BITS
-2026-11-21 — tidak ada aturan caption lain yang berlaku.
+Each delivery writes this file. The contents are locked by the decision of the BITS CEO
+2026-11-21 — no other caption rules apply.
 
 **Header 7 baris** berawalan `# ` (termasuk `# JUDUL` = kolom judul TikTok), lalu blok
-platform, ditutup blok `=== CATATAN`. Jumlah baris header dan penanda blok itu yang
-dibaca Buffer dan pemeriksa — jangan menambah baris lain di header.
+platform, closed block `=== CATATAN`. The number of header lines and block markers
+read Buffer and checker — do not add another line to the header.
 
 Bentuk lengkap:
 
@@ -601,12 +610,12 @@ Judul: <judul maks 100 karakter>
 
 Aturan:
 
-- **Aturan publish lengkap: `bits-video-produksi: references/aturan-bersama.md` §5–6** — caption 30–45 kata, 5–8 hashtag, larangan CTA/AI/Musik, header 7 baris, `# CHANNEL` satu nilai, dan blok `=== YouTube` hanya untuk build 16:9. Itu syarat bentuk, bukan saran; alasan tiap angka ada di sana.
-- **Jangan menimpa `publish.txt` yang sudah ada tanpa membacanya** — itu satu-satunya file yang mungkin sudah diedit tangan.
-- **Jangan menulis file sebelum video jadi.** Tanpa file jadi tidak ada yang bisa diukur, dan header akan berisi angka karangan.
+- **Full publish rules: That's a form requirement, not a suggestion; the reason each number is there.
+- **Do not overwrite existing `publish.txt` without reading it** — that's the only file that may have been hand-edited.
+- **Do not write the file before the video is finished.** Without the file there is nothing to measure, and the header will contain composition numbers.
 
-Untuk menyebar caption ke post Buffer yang sudah terjadwal:
-dari akar repo BITS: `python3 scripts/buffer-caption-bersih.py` (dry-run) lalu `--apply`.
+To spread captions to scheduled Buffer posts:
+from the root of the BITS repo: `python3 scripts/buffer-caption-bersih.py` (dry-run) then `--apply`.
 
 Fix everything you find before handing over. Deliver the MP4 using whatever mechanism the environment offers, or simply state its path. Project files are optional extras; the MP4 and `publish.txt` are mandatory.
 
