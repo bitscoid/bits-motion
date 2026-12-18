@@ -1,0 +1,114 @@
+{
+  "playful-rounded": {
+    "display": "Fredoka",
+    "displayWeight": 600,
+    "meta": "JetBrains Mono",
+    "metaWeight": 500,
+    "accent": "Caveat",
+    "accentWeight": 700,
+    "capRatio": {
+      "Fredoka": 0.71,
+      "JetBrains Mono": 0.73,
+      "Caveat": 0.66
+    },
+    "when": "a light or friendly topic: food, habits, kids, everyday science"
+  },
+  "playful-bold": {
+    "display": "Quicksand",
+    "displayWeight": 700,
+    "meta": "Nunito",
+    "metaWeight": 700,
+    "accent": "Patrick Hand",
+    "accentWeight": 400,
+    "capRatio": {
+      "Quicksand": 0.7,
+      "Nunito": 0.71,
+      "Patrick Hand": 0.68
+    },
+    "when": "an energetic topic that still wants warmth: fitness, productivity, how-to"
+  },
+  "poster-display": {
+    "display": "Shrikhand",
+    "displayWeight": 400,
+    "meta": "Poppins",
+    "metaWeight": 600,
+    "accent": "Caveat",
+    "accentWeight": 700,
+    "capRatio": {
+      "Shrikhand": 0.7,
+      "Poppins": 0.7,
+      "Caveat": 0.66
+    },
+    "when": "a culture, music or opinion piece where the headline is the design"
+  },
+  "editorial": {
+    "display": "Fraunces",
+    "displayWeight": 700,
+    "meta": "JetBrains Mono",
+    "metaWeight": 500,
+    "accent": "Caveat",
+    "accentWeight": 700,
+    "capRatio": {
+      "Fraunces": 0.7,
+      "JetBrains Mono": 0.73,
+      "Caveat": 0.66
+    },
+    "when": "an essay, history or analysis: the voice is written, not spoken"
+  },
+  "archival": {
+    "display": "Libre Caslon Text",
+    "displayWeight": 700,
+    "meta": "Space Mono",
+    "metaWeight": 700,
+    "accent": "Kalam",
+    "accentWeight": 700,
+    "capRatio": {
+      "Libre Caslon Text": 0.68,
+      "Space Mono": 0.71,
+      "Kalam": 0.68
+    },
+    "when": "financial, legal or historical material that must feel sourced"
+  },
+  "kinetic-impact": {
+    "display": "Anton",
+    "displayWeight": 400,
+    "meta": "JetBrains Mono",
+    "metaWeight": 500,
+    "accent": "Caveat",
+    "accentWeight": 700,
+    "capRatio": {
+      "Anton": 0.73,
+      "JetBrains Mono": 0.73,
+      "Caveat": 0.66
+    },
+    "when": "a statistic, a record, a hook — the number is the argument"
+  },
+  "technical": {
+    "display": "Space Grotesk",
+    "displayWeight": 700,
+    "meta": "IBM Plex Mono",
+    "metaWeight": 500,
+    "accent": "Kalam",
+    "accentWeight": 700,
+    "capRatio": {
+      "Space Grotesk": 0.72,
+      "IBM Plex Mono": 0.72,
+      "Kalam": 0.68
+    },
+    "when": "systems, code, data or infrastructure: precision over warmth"
+  },
+  "handwritten": {
+    "display": "Caveat",
+    "displayWeight": 700,
+    "meta": "Nunito",
+    "metaWeight": 600,
+    "accent": "Indie Flower",
+    "accentWeight": 400,
+    "capRatio": {
+      "Caveat": 0.66,
+      "Nunito": 0.71,
+      "Indie Flower": 0.68
+    },
+    "when": "a first-person or reflective piece where the voice is a person, not a brand"
+  }
+}

@@ -1,6 +1,6 @@
 ---
 name: bits-motion
-description: Creates finished motion-graphics explainer videos (MP4, H.264 + AAC, 30 fps) from a single topic, rendered by a Python build script (PIL + skia + ffmpeg) — no HTML, no React, no GSAP, no headless browser. Use this when there is no browser toolchain available or the build should be a plain `python3 render.py`. Duration follows the voiceover, capped by orientation — 60 seconds for portrait (Reels/TikTok/Shorts), 5 minutes for landscape (YouTube) — and longer only when the user asks. The agent decides orientation with the script, writes the voiceover script first, then offers and gathers assets (recorded voiceover, supporting images, style reference video, background music), synchronises everything, renders the MP4, and verifies the duration from the exported file. Trigger this skill whenever the user wants a motion graphic, an animated explainer, kinetic typography, or a short explainer video about any topic — including phrases like "make a motion graphic about ...", "short explainer video" — or hands over audio, images, or a reference video to be turned into a video, even if the skill is never named. All communication with the user is in Indonesian; every document in this skill is in English.
+description: Creates finished motion-graphics videos — kinetic typography by default, or an explainer — (MP4, H.264 + AAC, 30 fps) from a single topic, rendered by a Python build script (PIL + skia + ffmpeg) — no HTML, no React, no GSAP, no headless browser. Use this when there is no browser toolchain available or the build should be a plain `python3 render.py`. Duration follows the voiceover, capped by orientation — 60 seconds for portrait (Reels/TikTok/Shorts), 5 minutes for landscape (YouTube) — and longer only when the user asks. The agent decides orientation with the script, writes the voiceover script first, then offers and gathers assets (recorded voiceover, supporting images, style reference video, background music), synchronises everything, renders the MP4, and verifies the duration from the exported file. Trigger this skill whenever the user wants a motion graphic, an animated explainer, kinetic typography, or a short explainer video about any topic — including phrases like "make a motion graphic about ...", "short explainer video" — or hands over audio, images, or a reference video to be turned into a video, even if the skill is never named. All communication with the user is in Indonesian; every document in this skill is in English.
 ---
 
 # BITS Motion Graphics
@@ -15,23 +15,14 @@ Two homes, one test. A rule any engine can violate, whose number is the same on 
 
 ## Job types
 
-The six BITS job types are defined once in `bits-video-produksi: references/aturan-bersama.md` §13. This pipeline serves two of them; the other four need a music-driven, no-VO pipeline this skill does not carry, so they route to the skill that has one.
+The two BITS job types are defined once in `bits-video-produksi: references/aturan-bersama.md` §13: **kinetic typography (default)** and **explainer**. This pipeline serves both with the same narrated workflow (VO + word timing + captions); there are no other job types.
 
 | Type | This skill |
 |---|---|
-| Explainer | **yes** — the default pipeline: VO + word timing + captions |
-| Kinetic typography | **yes** — same narrated pipeline (VO + word timing), the text is the subject; music-only lyrics are a no-VO job, so `bits-bang-motion` |
-| Opener / product promo | no — `bits-bang-motion` |
-| Bumper / ident / logo sting | no — `bits-bang-motion` |
-| Intro / outro | no — `bits-bang-motion` |
-| Title / lower third | no — `bits-bang-motion` |
+| Kinetic typography — default | **yes** — the default pipeline: VO + word timing + captions, the text is the subject |
+| Explainer | **yes** — facts, entities, changing viewpoint; the same narrated pipeline |
 
-Explainer styles are shared vocabulary too: the six explainer styles and ten
-visual directions are defined once in `bits-video-produksi: references/aturan-bersama.md`
-§14. This skill has no HTML starter (that lives in `bits-bang-motion`); the
-style is the design direction you take into the choices in `references/GUIDE.md`.
-Pick one style for the topic and one visual direction, never repeat the same
-direction two videos running.
+A visual direction is not a fixed style. Read `bits-video-produksi: references/aturan-bersama.md` §14: it is composed per film from axes and may be any combination that fits the topic; the full inspiration catalogue is `bits-video-produksi: references/gaya-explainers.md`. There are no starter templates here — design from the architecture and the topic, never copy a scaffold's look.
 
 ## Never split this workflow across agents
 
@@ -78,7 +69,8 @@ Every project follows the BITS workflow `struktur-proyek-video.md`. In short:
   assets/                    fonts, images, material
   output/                    the ONLY place for <slug>.mp4 and publish.txt
   qc/                        checking scripts (copy qc/ from this skill:
-                             cek.py, safe_band.py, sync_gate.py,
+                             cek.py, safe_band.py, type_gate.py,
+                             type-presets.json, sync_gate.py,
                              geometry_gate.py, frame_probe.py,
                              sync-cases.json — fill the cases per film)
   work/                      intermediates; safe to delete
@@ -247,6 +239,13 @@ Tool configuration a Python pipeline needs — `requirements.txt`, `pyproject.to
 | Script | Does |
 |---|---|
 | `scripts/make_music.py` | synthesises the background bed — duration, 48 kHz stereo WAV, peak −6 dBFS. **Required: `--brief`**, free text describing the topic's musical mood; the brief decides scale, chord progression, timbre family, bass motion, arpeggio density, texture and tempo, and seeds the randomness. Optional `--tempo`, `--seed`. See `references/RENDER.md` §8 |
+| `scripts/tts-gemini.py` | `script.txt` → `audio/voiceover.wav` through Gemini TTS (`GEMINI_API_KEY`; voice + style are annotations, the script is sent verbatim) |
+| `scripts/asr-words.py` | `audio/voiceover.wav` → `audio/words.json` per-word timings (faster-whisper, aligned to `script.txt` spelling) |
+| `scripts/image-gen.py` | generate a supporting image through the model fallback chain; always PNG, records model + attempts in `work/image-meta.json` |
+| `scripts/chip-centring.py` | measure two-axis text centring inside a chip/badge/card from finished frame pixels |
+| `scripts/vo-pauses.html` | browser tool for per-pause voiceover alignment without ffmpeg/Python dependencies |
+| `scripts/kepala-ekspresi.py` | generate a character head → happy/worried/shocked + blink variants (optional asset helper) |
+| `scripts/make-cues.mjs` | `audio/words.json` → `audio/cues.js` (`window.CUES`) for browser-timeline builds |
 
 ## Workflow
 
@@ -462,7 +461,7 @@ Pilihannya:
    sendiri: latar [warna], aksen [warna], tipografi [jenis], gerak [sifat].
    Kalau Anda punya contoh tampilan yang lebih Anda suka, kirim saja.
    ```
-5. **Choose three type roles, one family each — do not let one family carry the whole film.** Display (the keyword) · meta (labels, indices) · accent (a handwritten annotation). Start from the eight registers in `references/type-presets.md` (display + meta + accent + cap ratio per family): pick the row whose "when" matches the topic, then take its three roles. Pick each from the topic's register and pick them as a set; a doodle topic takes rounded + handwriting + mono, an archival one takes serif + small-caps + mono. The table is a starting point, not a cage — if no row fits, choose any family that does and say why in one sentence. THEN: choose the family from the topic and the reference, never from what happens to be installed. Read the reference's type register first, then match a family to the topic's character. State the choice and reasoning in one sentence. Download that family from Google Fonts into the project's `assets/fonts/`, verify the file, then write scene code — recipe in `references/RENDER.md` §1. Never read a font from the machine. Never start building with a font that merely exists and then bend the design toward it; that order produces generic work.
+5. **Choose three type roles, one family each — do not let one family carry the whole film.** Display (the keyword) · meta (labels, indices) · accent (a handwritten annotation). Start from the eight registers in `references/type-presets.md` (display + meta + accent + cap ratio per family): pick the row whose "when" matches the topic, then take its three roles. Pick each from the topic's register and pick them as a set; a doodle topic takes rounded + handwriting + mono, an archival one takes serif + small-caps + mono. The table is a starting point, not a cage — if no row fits, choose any family that does and say why in one sentence. THEN: choose the family from the topic and the reference, never from what happens to be installed. Read the reference's type register first, then match a family to the topic's character. State the choice and reasoning in one sentence. Download that family from Google Fonts into the project's `assets/fonts/`, verify the file, then write scene code — recipe in `references/RENDER.md` §1. Never read a font from the machine. Never start building with a font that merely exists and then bend the design toward it; that order produces generic work. Write the chosen key as `TYPE_PRESET = "<key>"` at the top of `render.py` (or `TYPE_PRESET = "custom"` plus `TYPE_CUSTOM = {"display": ..., "meta": ..., "accent": ...}`); `python3 qc/type_gate.py` fails on an empty/unknown key, one family holding two roles, an unresolved family, or bad `capRatio` data — the same gate rule as the other three BITS skills.
 
    ```
    Tipografi: [nama keluarga huruf] untuk [peran], karena [alasan singkat
@@ -514,6 +513,7 @@ Read both reference documents before building anything:
 
 ```bash
 cp -r <skill>/qc/ ./qc/
+python3 qc/type_gate.py       # fails until TYPE_PRESET is chosen and resolvable
 python3 qc/sync_gate.py       # keyword on screen at its word, not before (needs qc/sync-cases.json)
 python3 qc/geometry_gate.py   # safe area, portrait box, rail, read line, cap height, collision
 python3 qc/safe_band.py       # box + rail constants match the prose, in ms
